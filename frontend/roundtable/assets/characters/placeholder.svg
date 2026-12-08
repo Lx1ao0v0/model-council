@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 640" role="img" aria-label="默认角色占位图">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#26372d"/>
+      <stop offset="1" stop-color="#121814"/>
+    </linearGradient>
+  </defs>
+  <rect width="480" height="640" rx="28" fill="url(#bg)"/>
+  <circle cx="240" cy="238" r="92" fill="#c6a15b" opacity=".9"/>
+  <path d="M102 602c8-150 58-224 138-224s130 74 138 224" fill="#c6a15b" opacity=".9"/>
+  <circle cx="204" cy="224" r="10" fill="#1a241e"/>
+  <circle cx="276" cy="224" r="10" fill="#1a241e"/>
+  <path d="M210 274q30 24 60 0" fill="none" stroke="#1a241e" stroke-width="9" stroke-linecap="round"/>
+  <path d="M240 64v34M240 542v34M66 238h34M380 238h34" stroke="#e2c173" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="240" cy="238" r="132" fill="none" stroke="#e2c173" stroke-width="3" opacity=".55"/>
+</svg>

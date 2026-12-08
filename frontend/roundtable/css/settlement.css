@@ -1,0 +1,200 @@
+/* 裁定卷宗：羊皮纸卷轴 + 火漆蜡封，输出推荐、共识、分歧、未知与下一步。 */
+.rt-settlement {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: auto;
+  padding: 22px 26px 120px;
+  background: var(--rt-paper);
+  color: var(--rt-paper-ink);
+}
+
+.rt-stage.has-decision .rt-host,
+.rt-stage.has-decision .rt-seats,
+.rt-stage.has-decision .rt-table,
+.rt-stage.has-decision .rt-sigil,
+.rt-stage.has-decision .rt-table-card {
+  display: none;
+}
+
+.rt-settlement-head {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) 92px;
+  gap: var(--rt-space-4);
+  align-items: start;
+  padding-bottom: var(--rt-space-4);
+  border-bottom: 1px solid rgba(42, 32, 22, 0.18);
+}
+
+.rt-settlement-host {
+  padding: 4px;
+  background: var(--rt-paper-2);
+  border: 1px solid var(--rt-paper-edge);
+  border-radius: var(--rt-radius-1);
+}
+
+.rt-settlement-host img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: var(--rt-paper-3);
+  border-radius: 2px;
+}
+
+.rt-settlement-head .rt-kicker {
+  color: var(--rt-brass-lo);
+}
+
+.rt-settlement-head h2 {
+  margin: var(--rt-space-1) 0 0;
+  font-family: var(--rt-font-display);
+  font-size: 1.32rem;
+  line-height: 1.45;
+}
+
+.rt-settlement-head p {
+  margin: var(--rt-space-2) 0 0;
+  color: var(--rt-paper-ink-2);
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+
+/* 火漆蜡封 */
+.rt-stamp {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  background: radial-gradient(circle at 34% 30%, var(--rt-wax-hi), var(--rt-wax) 62%, #7c2415);
+  border: 2px solid rgba(60, 14, 6, 0.5);
+  border-radius: 50%;
+  box-shadow: 0 3px 0 rgba(60, 14, 6, 0.4), 0 10px 18px rgba(60, 14, 6, 0.28);
+  color: #fbe8dc;
+  font-family: var(--rt-font-display);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  transform: rotate(-8deg);
+}
+
+.rt-stamp::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid rgba(251, 232, 220, 0.42);
+  border-radius: 50%;
+}
+
+.rt-settlement.is-fresh .rt-stamp {
+  animation: rt-stamp var(--rt-moderate) var(--rt-ease-out);
+}
+
+.rt-stance-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--rt-space-2);
+  margin-top: var(--rt-space-4);
+}
+
+.rt-stance-item {
+  --role: var(--rt-ink-3);
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--rt-space-2);
+  min-width: 0;
+  padding: 6px 8px;
+  background: var(--rt-paper-2);
+  border: 1px solid rgba(42, 32, 22, 0.14);
+  border-radius: var(--rt-radius-1);
+}
+
+.rt-stance-item img {
+  width: 30px;
+  height: 38px;
+  object-fit: cover;
+  object-position: 50% 8%;
+  background: var(--rt-paper-3);
+  border: 2px solid var(--role);
+  border-radius: var(--rt-radius-1);
+}
+
+.rt-stance-item div {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.rt-stance-item strong {
+  overflow: hidden;
+  color: var(--rt-paper-ink);
+  font-family: var(--rt-font-display);
+  font-size: 0.76rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rt-stance-item span {
+  overflow: hidden;
+  color: var(--rt-paper-ink-2);
+  font-size: 0.62rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rt-settlement-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: var(--rt-space-4);
+}
+
+.rt-result-block {
+  grid-column: span 4;
+  padding: 10px 12px;
+  background: var(--rt-paper-2);
+  border: 1px solid rgba(42, 32, 22, 0.14);
+  border-radius: var(--rt-radius-1);
+}
+
+.rt-result-block:nth-child(n+4) {
+  grid-column: span 6;
+}
+
+.rt-result-block h3 {
+  margin: 0 0 var(--rt-space-2);
+  color: var(--rt-brass-lo);
+  font-size: 0.76rem;
+  letter-spacing: 0.08em;
+}
+
+.rt-result-block ul {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 17px;
+  color: var(--rt-paper-ink-2);
+  font-size: 0.74rem;
+  line-height: 1.6;
+}
+
+.rt-result-block li::marker {
+  color: var(--rt-brass-lo);
+}
+
+.rt-result-note {
+  margin: var(--rt-space-4) 0 0;
+  padding: 8px 12px;
+  background: rgba(58, 92, 128, 0.12);
+  border-radius: var(--rt-radius-1);
+  color: var(--rt-paper-ink-2);
+  font-size: 0.72rem;
+  line-height: 1.6;
+}
+
+@keyframes rt-stamp {
+  0% { opacity: 0; transform: rotate(-8deg) scale(1.7); }
+  100% { opacity: 1; transform: rotate(-8deg) scale(1); }
+}

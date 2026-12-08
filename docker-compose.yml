@@ -1,0 +1,15 @@
+services:
+  council:
+    build: .
+    ports:
+      - "127.0.0.1:8787:8787"
+    environment:
+      COUNCIL_ADMIN_PASSWORD: ${COUNCIL_ADMIN_PASSWORD:-}
+      COUNCIL_SECRET_KEY: ${COUNCIL_SECRET_KEY:-}
+      COUNCIL_COOKIE_SECURE: ${COUNCIL_COOKIE_SECURE:-0}
+    volumes:
+      - council-data:/app/config
+    restart: unless-stopped
+
+volumes:
+  council-data:

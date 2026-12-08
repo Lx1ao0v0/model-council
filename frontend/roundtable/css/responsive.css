@@ -1,0 +1,272 @@
+/* 响应式与动效降级。 */
+@media (max-width: 1240px) {
+  .rt-shell {
+    grid-template-columns: 250px minmax(0, 1fr) 322px;
+  }
+
+  .rt-seat-card img {
+    height: 138px;
+  }
+
+  .rt-host-bubble {
+    width: 196px;
+  }
+
+  .rt-stance-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1020px) {
+  .rt-topbar {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  .rt-meeting-code {
+    display: none;
+  }
+
+  .rt-mobile-tabs {
+    position: sticky;
+    top: 66px;
+    z-index: 35;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--rt-hall-2);
+    border-bottom: 1px solid var(--rt-line);
+  }
+
+  .rt-mobile-tabs button {
+    min-height: 44px;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--rt-ink-3);
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .rt-mobile-tabs button.is-active {
+    border-bottom-color: var(--rt-brass);
+    color: var(--rt-brass-hi);
+  }
+
+  .rt-shell {
+    display: block;
+    padding: var(--rt-space-3);
+  }
+
+  .rt-panel,
+  .rt-stage-panel,
+  .rt-settlement-panel {
+    position: static;
+    display: none;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+
+  body[data-mobile-view="brief"] .rt-brief,
+  body[data-mobile-view="timeline"] .rt-timeline,
+  body[data-mobile-view="stage"] .rt-stage-panel {
+    display: grid;
+  }
+
+  body[data-mobile-view="settlement"] .rt-settlement-panel {
+    display: block;
+  }
+
+  .rt-panel-head {
+    position: static;
+  }
+
+  .rt-stage-panel {
+    padding-bottom: 112px;
+  }
+
+  .rt-timeline-list {
+    max-height: none;
+  }
+
+  .rt-controls {
+    position: fixed;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .rt-debug-bar {
+    display: none !important;
+  }
+
+  .rt-settlement-head {
+    grid-template-columns: 66px minmax(0, 1fr) 74px;
+    gap: var(--rt-space-3);
+  }
+
+  .rt-stamp {
+    width: 70px;
+    height: 70px;
+    font-size: 0.82rem;
+    transform: rotate(-5deg);
+  }
+
+  .rt-result-block,
+  .rt-result-block:nth-child(n+4) {
+    grid-column: span 12;
+  }
+}
+
+@media (max-width: 700px) {
+  .rt-topbar {
+    min-height: 58px;
+    padding: var(--rt-space-2) var(--rt-space-3);
+    gap: var(--rt-space-2);
+  }
+
+  .rt-brand span:last-child,
+  .rt-text-button span {
+    display: none;
+  }
+
+  .rt-text-button {
+    width: 40px;
+    padding: 0;
+  }
+
+  .rt-mobile-tabs {
+    top: 58px;
+  }
+
+  .rt-phase-track {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--rt-space-4) var(--rt-space-2);
+  }
+
+  .rt-phase-step:not(:last-child)::after {
+    display: none;
+  }
+
+  /* 移动端：舞台改为文档流堆叠，避免固定控制区遮挡席位 */
+  .rt-stage {
+    min-height: 0;
+    display: grid;
+    gap: var(--rt-space-4);
+    padding: var(--rt-space-4);
+  }
+
+  .rt-sigil,
+  .rt-table {
+    display: none;
+  }
+
+  .rt-table-card {
+    position: static;
+    order: 1;
+    width: 100%;
+    min-height: 0;
+    max-height: none;
+    padding: var(--rt-space-3);
+    transform: none;
+  }
+
+  .rt-host {
+    position: static;
+    order: 2;
+    width: 96px;
+    margin: 0 auto;
+    transform: none;
+  }
+
+  .rt-host-bubble {
+    display: none;
+  }
+
+  .rt-seats {
+    position: static;
+    order: 3;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--rt-space-3) var(--rt-space-2);
+  }
+
+  .rt-seat:nth-child(n) {
+    transform: none;
+  }
+
+  .rt-seat[data-status="speaking"] {
+    transform: translateY(-4px);
+  }
+
+  .rt-seat-card img {
+    height: 104px;
+  }
+
+  .rt-debug-bar {
+    display: none !important;
+  }
+
+  .rt-settlement-head h2 {
+    font-size: 1.08rem;
+  }
+
+  .rt-stance-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .rt-controls {
+    bottom: 0;
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .rt-message-form input,
+  .rt-message-form .rt-primary-button {
+    min-height: 36px;
+  }
+
+  .rt-message-form .rt-primary-button {
+    padding: 0 var(--rt-space-3);
+  }
+
+  .rt-control-buttons {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .rt-control-buttons button {
+    min-height: 30px;
+    padding: 0 var(--rt-space-2);
+    font-size: 0.72rem;
+  }
+
+  .rt-debug-bar {
+    max-width: calc(100% - 24px);
+  }
+}
+
+@media (max-width: 390px) {
+  .rt-seat-card img {
+    height: 100px;
+  }
+
+  .rt-seat-plate strong {
+    font-size: 0.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .rt-seat[data-status="speaking"],
+  .rt-host[data-status="speaking"] .rt-host-card {
+    transform: none;
+  }
+}

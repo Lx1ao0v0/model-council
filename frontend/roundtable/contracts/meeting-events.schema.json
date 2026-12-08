@@ -1,0 +1,324 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/roundtable/meeting-events.schema.json",
+  "title": "AI Roundtable Meeting Event",
+  "description": "SSE 事件契约。seq 用于幂等重放；模型发言必须带自己的 chain_id，前端按 chain_id + speech_id 隔离；每次发言必须给出 advance 推进动作；challenge.created 必须给出 verification 验证办法，无证据时还要提供 missing_evidence。",
+  "type": "object",
+  "required": ["meeting_id", "seq", "type", "at", "phase", "payload"],
+  "properties": {
+    "meeting_id": { "type": "string", "minLength": 1 },
+    "seq": { "type": "integer", "minimum": 1 },
+    "type": {
+      "enum": [
+        "meeting.created",
+        "phase.changed",
+        "participant.status",
+        "chain.updated",
+        "speech.started",
+        "speech.delta",
+        "speech.completed",
+        "evidence.added",
+        "challenge.created",
+        "stance.updated",
+        "decision.updated",
+        "meeting.completed",
+        "error"
+      ]
+    },
+    "at": { "type": "string", "format": "date-time" },
+    "phase": {
+      "enum": ["lobby", "opening", "independent", "cross_exam", "synthesis", "decision"]
+    },
+    "payload": { "type": "object" }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "type": { "const": "meeting.created" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": ["meeting"],
+            "properties": { "meeting": { "$ref": "#/$defs/meeting" } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "phase.changed" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": ["phase"],
+            "properties": {
+              "phase": { "$ref": "#/properties/phase" },
+              "round": { "type": "integer", "minimum": 0 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "participant.status" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": ["participant_id", "status"],
+            "properties": {
+              "participant_id": { "type": "string", "minLength": 1 },
+              "status": { "$ref": "#/$defs/participantStatus" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "chain.updated" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": ["chain_id", "status"],
+            "properties": {
+              "chain_id": { "type": "string", "minLength": 1 },
+              "status": { "$ref": "#/$defs/chainStatus" },
+              "detail": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "speech.started" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": ["speech_id", "chain_id", "participant_id", "action"],
+            "properties": {
+              "speech_id": { "type": "string", "minLength": 1 },
+              "chain_id": { "type": ["string", "null"] },
+              "participant_id": { "type": "string", "minLength": 1 },
+              "action": { "$ref": "#/$defs/speechAction" },
+              "target_claim_id": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "speech.delta" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": ["speech_id", "chain_id", "delta"],
+            "properties": {
+              "speech_id": { "type": "string", "minLength": 1 },
+              "chain_id": { "type": ["string", "null"] },
+              "delta": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "speech.completed" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": ["speech_id", "chain_id", "claim", "advance", "evidence_ids"],
+            "properties": {
+              "speech_id": { "type": "string", "minLength": 1 },
+              "chain_id": { "type": ["string", "null"] },
+              "claim_id": { "type": ["string", "null"] },
+              "claim": { "type": "string", "minLength": 1 },
+              "advance": { "type": "string", "minLength": 1 },
+              "evidence_ids": { "$ref": "#/$defs/stringArray" },
+              "target_claim_id": { "type": ["string", "null"] },
+              "resolution": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "evidence.added" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": ["evidence"],
+            "properties": { "evidence": { "$ref": "#/$defs/evidence" } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "challenge.created" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": ["challenge_id", "challenger_id", "target_claim_id", "reason", "verification", "evidence_ids"],
+            "properties": {
+              "challenge_id": { "type": "string", "minLength": 1 },
+              "challenger_id": { "type": "string", "minLength": 1 },
+              "target_claim_id": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string", "minLength": 1 },
+              "verification": { "type": "string", "minLength": 1 },
+              "evidence_ids": { "$ref": "#/$defs/stringArray" },
+              "missing_evidence": { "type": "string" }
+            },
+            "anyOf": [
+              { "properties": { "evidence_ids": { "minItems": 1 } } },
+              { "properties": { "missing_evidence": { "minLength": 1 } }, "required": ["missing_evidence"] }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "stance.updated" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": ["participant_id", "stance"],
+            "properties": {
+              "participant_id": { "type": "string", "minLength": 1 },
+              "stance": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "decision.updated" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": ["decision"],
+            "properties": { "decision": { "$ref": "#/$defs/decision" } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "meeting.completed" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": ["reason"],
+            "properties": { "reason": { "enum": ["completed", "user_ended", "budget_exhausted", "error"] } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "type": { "const": "error" } } },
+      "then": {
+        "properties": {
+          "payload": {
+            "required": ["message"],
+            "properties": { "message": { "type": "string", "minLength": 1 } }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "stringArray": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true
+    },
+    "participantStatus": {
+      "enum": ["idle", "thinking", "speaking", "waiting", "challenged", "convinced", "reserved", "offline"]
+    },
+    "chainStatus": {
+      "enum": ["idle", "active", "blocked", "error", "closed"]
+    },
+    "persona": {
+      "type": "object",
+      "properties": {
+        "trait": { "type": "string" },
+        "quirk": { "type": "string" },
+        "habit": { "type": "string" },
+        "duty": { "type": "string" }
+      }
+    },
+    "chain": {
+      "type": "object",
+      "required": ["id", "participant_id"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "participant_id": { "type": "string", "minLength": 1 },
+        "provider": { "type": "string" },
+        "status": { "$ref": "#/$defs/chainStatus" },
+        "isolated": { "type": "boolean" },
+        "detail": { "type": "string" }
+      }
+    },
+    "speechAction": {
+      "enum": ["opening", "proposal", "evidence", "challenge", "revision", "question", "summary", "decision", "user"]
+    },
+    "participant": {
+      "type": "object",
+      "required": ["id", "name", "model", "role", "avatar", "status"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "name": { "type": "string", "minLength": 1 },
+        "model": { "type": "string" },
+        "model_label": { "type": "string" },
+        "capabilities": { "type": "array", "items": { "type": "string" } },
+        "role": { "type": "string" },
+        "avatar": { "type": "string" },
+        "color": { "type": "string" },
+        "status": { "$ref": "#/$defs/participantStatus" },
+        "stance": { "type": "string" },
+        "persona": { "$ref": "#/$defs/persona" }
+      }
+    },
+    "meeting": {
+      "type": "object",
+      "required": ["id", "topic", "goal", "constraints", "success_criteria", "max_rounds", "participants", "chains"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "topic": { "type": "string", "minLength": 1 },
+        "goal": { "type": "string" },
+        "constraints": { "$ref": "#/$defs/stringArray" },
+        "success_criteria": { "$ref": "#/$defs/stringArray" },
+        "max_rounds": { "type": "integer", "minimum": 1 },
+        "current_round": { "type": "integer", "minimum": 0 },
+        "phase": { "$ref": "#/properties/phase" },
+        "participants": { "type": "array", "items": { "$ref": "#/$defs/participant" } },
+        "chains": { "type": "array", "items": { "$ref": "#/$defs/chain" } },
+        "token_budget": { "type": "integer", "minimum": 0 },
+        "prompt_tokens": { "type": "integer", "minimum": 0 },
+        "completion_tokens": { "type": "integer", "minimum": 0 },
+        "total_tokens": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["id", "title", "source", "locator"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "title": { "type": "string", "minLength": 1 },
+        "source": { "type": "string" },
+        "locator": { "type": "string" },
+        "summary": { "type": "string" },
+        "url": { "type": "string", "format": "uri" },
+        "verification": { "enum": ["verified", "unverified", "conflicting"] }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "required": ["status", "recommendation", "consensus", "dissent", "unknowns", "revisit_conditions", "next_actions"],
+      "properties": {
+        "status": { "enum": ["proposed", "confirmed", "deferred"] },
+        "recommendation": { "type": "string", "minLength": 1 },
+        "rationale": { "type": "string" },
+        "consensus": { "$ref": "#/$defs/stringArray" },
+        "dissent": { "$ref": "#/$defs/stringArray" },
+        "unknowns": { "$ref": "#/$defs/stringArray" },
+        "revisit_conditions": { "$ref": "#/$defs/stringArray" },
+        "next_actions": { "$ref": "#/$defs/stringArray" }
+      }
+    }
+  }
+}

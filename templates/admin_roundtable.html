@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>议事厅配置 · 模型议事厅</title>
+  <style>
+    :root{color-scheme:dark;--bg:#111713;--panel:#1b241f;--line:#3c463d;--text:#eee7d8;--muted:#aab3a8;--brass:#d0aa5f}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.6 system-ui,sans-serif}main{max-width:1180px;margin:auto;padding:28px 20px 60px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}h1{margin:0;font-size:26px}h2{margin:0;font-size:17px}p{margin:4px 0 0;color:var(--muted)}a,button{display:inline-block;padding:9px 13px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--text);text-decoration:none;font:inherit;cursor:pointer}button.primary{background:var(--brass);border-color:var(--brass);color:#171207}button.danger{color:#f0a18d}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.card{padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}.grid label{display:grid;gap:5px;color:var(--muted)}input,textarea{width:100%;padding:9px;border:1px solid var(--line);border-radius:6px;background:#111713;color:var(--text);font:inherit}textarea{resize:vertical}.wide{grid-column:1/-1}.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:14px}.item{padding:12px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}.item h3{margin:0 0 6px}.meta{color:var(--muted);font-size:12px}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}dialog{width:min(680px,calc(100% - 28px));padding:20px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px}dialog::backdrop{background:#0009}.status{min-height:24px;color:var(--brass);margin-bottom:12px}.check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px}.check input{width:auto}@media(max-width:560px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body><main>
+  <header><div><h1>议事厅配置</h1><p>独立 API 槽口、角色性格与成本限额。密钥加密保存，不回传明文。</p></div><div><a href="/roundtable/">进入议事厅</a> <form method="post" action="/logout" style="display:inline"><button>退出</button></form></div></header>
+  <div id="rtAdminMsg" class="status" role="status" aria-live="polite"></div>
+  <section class="card"><div class="row"><div><h2>成本与防滥用限额</h2><p>管理员免个人次数限制，但仍受单次会议与全站 Token 预算约束。</p></div><button onclick="saveLimits()">保存限额</button></div>
+    <div class="grid">
+      <label>每人每日会议数<input id="rtLimitDaily" type="number" min="1" max="100" value="3"></label>
+      <label>每人同时进行数<input id="rtLimitActive" type="number" min="1" max="10" value="1"></label>
+      <label>单次最多席位<input id="rtLimitParticipants" type="number" min="2" max="12" value="6"></label>
+      <label>单次最多轮次<input id="rtLimitRounds" type="number" min="1" max="6" value="2"></label>
+      <label>单次 Token 预算<input id="rtLimitBudget" type="number" min="1000" max="1000000" value="40000"></label>
+      <label>单次输出上限<input id="rtLimitOutput" type="number" min="256" max="32768" value="2048"></label>
+      <label>每人每日 Token<input id="rtLimitUserDailyTokens" type="number" min="1000" max="10000000" value="120000"></label>
+      <label>全站每日 Token<input id="rtLimitGlobalDailyTokens" type="number" min="1000" max="100000000" value="300000"></label>
+    </div><div id="rtLimitUsage" class="meta" style="margin-top:12px"></div>
+  </section>
+  <section class="card"><div class="row"><div><h2>API 槽口</h2><p>支持 OpenAI Chat Completions 与 Anthropic Messages 兼容地址。</p></div><button onclick="openProvider()">新增槽口</button></div><div id="rtProviders" class="cards"></div></section>
+  <section class="card"><div class="row"><div><h2>AI 席位</h2><p>能力声明不会自动授予联网或工具权限。</p></div><button onclick="openParticipant()">新增席位</button></div><div id="rtParticipants" class="cards"></div></section>
+  <section class="card"><h2>主持人</h2><p>不绑定时，由第一位参会席位完成收敛裁定。</p><div class="row" style="margin-top:12px"><input id="rtHostSlot" list="rtSlotIds" placeholder="主持人槽口 ID（留空关闭）" style="max-width:320px"><datalist id="rtSlotIds"></datalist><button onclick="saveHost()">保存主持人</button></div></section>
+
+  <dialog id="rtProviderDialog"><form id="rtProviderForm"><h2 id="rtProviderTitle">新增 API 槽口</h2><input type="hidden" id="rtProviderId"><div class="grid">
+    <label>槽口名称<input id="rtProviderName" required maxlength="80"></label>
+    <label>API 协议<input id="rtProviderProtocol" list="rtProtocols" value="openai_compatible"></label>
+    <datalist id="rtProtocols"><option value="openai_compatible">OpenAI Chat Completions</option><option value="anthropic_messages">Anthropic Messages</option></datalist>
+    <label>模型名<input id="rtProviderModel" required maxlength="160"></label>
+    <label class="wide">服务地址<input id="rtProviderUrl" required maxlength="500" placeholder="https://example.com/v1"></label>
+    <label class="wide">API Key<input id="rtProviderKey" type="password" autocomplete="new-password" placeholder="编辑时留空表示保留原 KEY"></label>
+    <label>温度<input id="rtProviderTemperature" type="number" min="0" max="2" step="0.1" value="0.7"></label>
+    <label>输出 token 上限<input id="rtProviderTokens" type="number" min="64" max="32768" value="2048"></label>
+    <label>超时（秒）<input id="rtProviderTimeout" type="number" min="5" max="300" value="60"></label>
+    <label class="check"><input id="rtProviderEnabled" type="checkbox" checked>启用槽口</label>
+  </div><div class="row" style="justify-content:flex-end;margin-top:16px"><button type="button" onclick="rtProviderDialog.close()">取消</button><button class="primary" type="submit">保存槽口</button></div></form></dialog>
+
+  <dialog id="rtParticipantDialog"><form id="rtParticipantForm"><h2 id="rtParticipantTitle">编辑 AI 席位</h2><input type="hidden" id="rtParticipantId"><div class="grid">
+    <label>席位名称<input id="rtSeatName" required maxlength="80"></label>
+    <label>模型显示名<input id="rtSeatModelLabel" maxlength="80"></label>
+    <label>职责<input id="rtSeatRole" maxlength="120"></label>
+    <label>API 槽口 ID<input id="rtSeatSlot" list="rtSlotIds"></label>
+    <label>立绘路径<input id="rtSeatAvatar" maxlength="500" placeholder="assets/characters/placeholder.svg"></label>
+    <label>主题色<input id="rtSeatColor" maxlength="120"></label>
+    <label class="wide">能力声明（每行一条）<textarea id="rtSeatCapabilities" rows="4"></textarea></label>
+    <label>性格特质<input id="rtSeatTrait" maxlength="300"></label><label>癖好<input id="rtSeatQuirk" maxlength="300"></label>
+    <label>行为习惯<input id="rtSeatHabit" maxlength="300"></label><label>推进义务<input id="rtSeatDuty" maxlength="300"></label>
+    <label class="check"><input id="rtSeatEnabled" type="checkbox" checked>启用席位</label>
+  </div><div class="row" style="margin-top:16px"><button id="rtSeatDelete" class="danger" type="button" onclick="deleteParticipant()">删除席位</button><div style="display:flex;gap:8px"><button type="button" onclick="rtParticipantDialog.close()">取消</button><button class="primary" type="submit">保存席位</button></div></div></form></dialog>
+</main><script src="/static/admin_roundtable.js?v=20261208-1" defer></script></body></html>

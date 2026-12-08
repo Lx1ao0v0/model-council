@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>模型议事厅 · AI 圆桌会议</title>
+  <meta name="description" content="让多个 AI 模型在主持人的约束下独立立论、交叉质询并形成可追溯结论。">
+  <link rel="stylesheet" href="css/tokens.css?v=20261207-council9">
+  <link rel="stylesheet" href="css/layout.css?v=20261207-council9">
+  <link rel="stylesheet" href="css/stage.css?v=20261207-council9">
+  <link rel="stylesheet" href="css/settlement.css?v=20261207-council9">
+  <link rel="stylesheet" href="css/panels.css?v=20261207-council9">
+  <link rel="stylesheet" href="css/responsive.css?v=20261207-council9">
+</head>
+<body class="rt-body" data-mobile-view="stage">
+  <svg class="rt-sprite" aria-hidden="true">
+    <symbol id="icon-gavel" viewBox="0 0 24 24"><path d="m14.5 3 6.5 6.5-2.2 2.2-6.5-6.5L14.5 3ZM11 6.5l6.5 6.5-2 2L9 8.5l2-2ZM4 21l8.2-8.2 1.9 1.9L5.9 22.9 4 21Zm11.5-6.2 3.5 3.5-1.4 1.4-3.5-3.5 1.4-1.4Z"/></symbol>
+    <symbol id="icon-pause" viewBox="0 0 24 24"><path d="M7 5h3v14H7V5Zm7 0h3v14h-3V5Z"/></symbol>
+    <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7V5Z"/></symbol>
+    <symbol id="icon-stop" viewBox="0 0 24 24"><path d="M6 6h12v12H6V6Z"/></symbol>
+    <symbol id="icon-send" viewBox="0 0 24 24"><path d="m3 11 18-8-8 18-2.4-7.6L3 11Zm4.4-.2 4.1 1.3 1.3 4.1 4.7-10.5-10.1 5.1Z"/></symbol>
+    <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm11.5 3a3.5 3.5 0 0 0-2-3.1v6.2a3.5 3.5 0 0 0 2-3.1Zm-2-7.2v2.1a6 6 0 0 1 0 10.2v2.1a8 8 0 0 0 0-14.4Z"/></symbol>
+    <symbol id="icon-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4Zm11.2.4 2.3 2.3 2.3-2.3 1.4 1.4-2.3 2.3 2.3 2.3-1.4 1.4-2.3-2.3-2.3 2.3-1.4-1.4 2.3-2.3-2.3-2.3 1.4-1.4Z"/></symbol>
+    <symbol id="icon-info" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 4a1.4 1.4 0 1 1 0 2.8A1.4 1.4 0 0 1 12 7Zm-1.2 4h2.4v6h-2.4v-6Z"/></symbol>
+    <symbol id="icon-replay" viewBox="0 0 24 24"><path d="M12 5a7 7 0 1 1-6.7 9h2.1A5 5 0 1 0 12 7c-1.3 0-2.5.5-3.4 1.4L11 10.8H5V4.8l2.2 2.2A7 7 0 0 1 12 5Z"/></symbol>
+    <symbol id="icon-evidence" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6V3Zm8 1.8V8h3.2L14 4.8ZM8.5 11h8v1.8h-8V11Zm0 3.6h8v1.8h-8v-1.8Z"/></symbol>
+    <symbol id="icon-link" viewBox="0 0 24 24"><path d="M10.6 13.4a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.2 1.2 1.4 1.4 1.2-1.2a2 2 0 0 1 2.8 2.8l-3 3a2 2 0 0 1-2.8 0l-1.4-1.5ZM13.4 10.6a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.2-1.2-1.4-1.4-1.2 1.2a2 2 0 0 1-2.8-2.8l3-3a2 2 0 0 1 2.8 0l1.4 1.5Z"/></symbol>
+    <symbol id="icon-check" viewBox="0 0 24 24"><path d="m9.2 16.4-4.3-4.3-1.8 1.8 6.1 6.1L21 8.2l-1.8-1.8-10 10Z"/></symbol>
+    <symbol id="icon-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3Zm-1 6h2v6h-2V9Zm0 7.5h2V18h-2v-1.5Z"/></symbol>
+    <symbol id="icon-advance" viewBox="0 0 24 24"><path d="M4 11h11.2l-4.1-4.1L12.5 5.5 20 13l-7.5 7.5-1.4-1.4 4.1-4.1H4v-4Z"/></symbol>
+    <symbol id="icon-verify" viewBox="0 0 24 24"><path d="M10.5 3a7.5 7.5 0 1 0 4.6 13.4l4.7 4.7 1.5-1.5-4.7-4.7A7.5 7.5 0 0 0 10.5 3Zm0 2.2a5.3 5.3 0 1 1 0 10.6 5.3 5.3 0 0 1 0-10.6Zm-1.4 5 2.6 2.6 3.6-3.6 1.3 1.3-4.9 4.9-3.9-3.9L9.1 10.2Z"/></symbol>
+    <symbol id="icon-chain" viewBox="0 0 24 24"><path d="M5 7a3 3 0 0 1 3-3h3v2H8a1 1 0 0 0-1 1v3H5V7Zm14 0a3 3 0 0 0-3-3h-3v2h3a1 1 0 0 1 1 1v3h2V7ZM5 17a3 3 0 0 0 3 3h3v-2H8a1 1 0 0 1-1-1v-3H5v3Zm14 0a3 3 0 0 1-3 3h-3v-2h3a1 1 0 0 0 1-1v-3h2v3Z"/></symbol>
+    <symbol id="icon-custom" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 2a7 7 0 0 1 6.6 4.7l-2.5.5a4.3 4.3 0 0 0-8.2 0l-2.5-.5A7 7 0 0 1 12 5Zm-5.9 7.3 2.4-.7a4.3 4.3 0 0 0 2 2.9l-1.3 2.2A7 7 0 0 1 6.1 12.3Zm5.9 6.7a7 7 0 0 1-3-1.6l1.4-2.1a4.3 4.3 0 0 0 4.6-.6l1.5 2A7 7 0 0 1 12 19Zm4.6-2.9-1.6-1.9a4.3 4.3 0 0 0 .6-4.5l2.4-.7a7 7 0 0 1-1.4 7.1Z"/></symbol>
+    <symbol id="icon-down" viewBox="0 0 24 24"><path d="M12 17.2 4.4 9.6 5.9 8.1 12 14.2l6.1-6.1 1.5 1.5L12 17.2Z"/></symbol>
+  </svg>
+
+  <header class="rt-topbar">
+    <div class="rt-brand">
+      <span class="rt-brand-mark" aria-hidden="true">议</span>
+      <div>
+        <strong>模型议事厅</strong>
+        <span>MODEL COUNCIL · 非官方演示</span>
+      </div>
+    </div>
+    <div class="rt-topbar-status">
+      <span id="rtConnection" class="rt-connection" data-status="connecting">连接中</span>
+      <span id="rtMeetingCode" class="rt-meeting-code">会议未开始</span>
+    </div>
+    <div class="rt-topbar-actions">
+      <button id="rtSoundToggle" class="rt-icon-button" type="button" aria-pressed="false" aria-label="开启音效" title="音效默认关闭">
+        <svg><use href="#icon-mute"></use></svg>
+      </button>
+      <button id="rtCustomizeButton" class="rt-text-button" type="button" aria-label="自定义议事厅" title="自定义议事厅">
+        <svg><use href="#icon-custom"></use></svg>
+        <span>自定义</span>
+      </button>
+      <button id="rtCreditsButton" class="rt-text-button" type="button" aria-label="美术与许可" title="美术与许可">
+        <svg><use href="#icon-info"></use></svg>
+        <span>美术与许可</span>
+      </button>
+    </div>
+    <section id="rtDebugBar" class="rt-debug-bar" hidden>
+      <span>调试台</span>
+      <button type="button" data-debug="duplicate">重复事件</button>
+      <button type="button" data-debug="disconnect">模拟断线</button>
+      <button type="button" data-debug="invalid">非法事件</button>
+      <button type="button" data-debug="offline">席位离线</button>
+      <button type="button" data-debug="crosschain">链路串线</button>
+      <button type="button" data-debug="replay">重播会议</button>
+    </section>
+  </header>
+
+  <nav class="rt-mobile-tabs" aria-label="移动端视图">
+    <button type="button" data-view="stage" class="is-active" aria-current="true">现场</button>
+    <button type="button" data-view="timeline" aria-current="false">记录</button>
+    <button type="button" data-view="brief" aria-current="false">议题</button>
+    <button type="button" data-view="settlement" aria-current="false">结论</button>
+  </nav>
+
+  <main class="rt-shell">
+    <aside id="rtBriefPanel" class="rt-panel rt-brief" data-mobile-view="brief">
+      <div class="rt-panel-head">
+        <span class="rt-kicker">议题简报</span>
+        <span id="rtRoundBadge" class="rt-round-badge">第 0 轮</span>
+      </div>
+
+      <div class="rt-panel-scroll">
+      <h1 id="rtTopic">正在召集席位…</h1>
+      <p id="rtGoal" class="rt-goal"></p>
+
+      <section class="rt-brief-section">
+        <h2>推进义务</h2>
+        <p class="rt-duty">
+          <strong>每位席位每次发言都必须推进</strong>
+          每条发言都要给出下一步可执行动作；只反对不给出路的发言不算数，会被主持人退回。
+        </p>
+      </section>
+
+      <section class="rt-brief-section">
+        <h2>硬约束</h2>
+        <ul id="rtConstraints" class="rt-constraint-list"></ul>
+      </section>
+
+      <section class="rt-brief-section">
+        <h2>成功标准</h2>
+        <ul id="rtSuccess" class="rt-check-list"></ul>
+      </section>
+
+      <section class="rt-brief-section">
+        <h2>议事戒律</h2>
+        <ol class="rt-rule-list">
+          <li>首轮独立立论，不看其他席位的答案。</li>
+          <li>反对必须指向具体主张，并给出验证办法。</li>
+          <li>没有证据的反对只形成保留意见。</li>
+          <li>只讨论会改变结论的分歧，轮次有上限。</li>
+        </ol>
+      </section>
+
+      <section class="rt-brief-section">
+        <h2>席位档案</h2>
+        <div id="rtPersonas" class="rt-persona-list"></div>
+      </section>
+
+      <section class="rt-brief-section">
+        <h2>独立链路</h2>
+        <div id="rtChains" class="rt-chain-list"></div>
+        <p class="rt-chain-note">每个席位独占一条链路：独立会话、独立上下文、独立密钥。跨链路事件按 chain_id 隔离，前端发现串线会直接丢弃。</p>
+      </section>
+      </div>
+
+      <button class="rt-scroll-hint" type="button" data-scroll-hint aria-label="下方还有内容">
+        <svg><use href="#icon-down"></use></svg>
+      </button>
+    </aside>
+
+    <section id="rtStagePanel" class="rt-stage-panel" data-mobile-view="stage">
+      <div class="rt-phase-track" id="rtPhaseTrack" aria-label="会议阶段"></div>
+
+      <div class="rt-stage" id="rtStage">
+        <div class="rt-stage-backdrop" aria-hidden="true"></div>
+
+        <div class="rt-sigil" id="rtSigil" aria-hidden="true">
+          <svg viewBox="0 0 300 300">
+            <circle cx="150" cy="150" r="146"/>
+            <circle cx="150" cy="150" r="132" stroke-dasharray="2 8"/>
+            <circle cx="150" cy="150" r="104"/>
+            <circle cx="150" cy="150" r="96" stroke-dasharray="1 6"/>
+            <path d="M150 46 240 98 240 202 150 254 60 202 60 98Z"/>
+            <path d="M150 254 60 98 240 98 150 254Z"/>
+            <path d="M150 46 240 202 60 202Z"/>
+            <circle cx="150" cy="46" r="7"/>
+            <circle cx="240" cy="98" r="7"/>
+            <circle cx="240" cy="202" r="7"/>
+            <circle cx="150" cy="254" r="7"/>
+            <circle cx="60" cy="202" r="7"/>
+            <circle cx="60" cy="98" r="7"/>
+            <circle cx="150" cy="150" r="26"/>
+          </svg>
+        </div>
+
+        <article class="rt-host" id="rtHost" data-status="idle">
+          <div class="rt-host-card">
+            <img src="assets/characters/placeholder.svg" alt="议事厅主持人">
+          </div>
+          <div class="rt-host-plate">
+            <strong>小议</strong>
+            <span>议事主持</span>
+          </div>
+          <div class="rt-host-bubble" id="rtHostBubble" hidden></div>
+        </article>
+
+        <div class="rt-seats" id="rtSeats" aria-label="模型席位"></div>
+
+        <div class="rt-table" aria-hidden="true">
+          <span class="rt-table-edge"></span>
+        </div>
+
+        <section class="rt-table-card" id="rtTableCard" aria-live="polite">
+          <div id="rtTableSkeleton" class="rt-table-skeleton" hidden>
+            <span class="rt-skeleton rt-sk-line is-short"></span>
+            <span class="rt-skeleton rt-sk-line is-tall"></span>
+            <span class="rt-skeleton rt-sk-line"></span>
+            <span class="rt-skeleton rt-sk-line is-mid"></span>
+          </div>
+          <span class="rt-table-card-label" id="rtTableLabel">等待开场</span>
+          <strong id="rtTableTitle">主持人正在整理议题</strong>
+          <p id="rtTableText">席位入座后，将先各自独立给出方案。</p>
+          <div id="rtTableEvidence" class="rt-table-evidence"></div>
+        </section>
+
+        <section class="rt-settlement" id="rtSettlement" hidden></section>
+      </div>
+
+      <div class="rt-controls" id="rtControls">
+        <form id="rtMessageForm" class="rt-message-form">
+          <label class="rt-sr-only" for="rtMessageInput">向圆桌插话</label>
+          <input id="rtMessageInput" type="text" maxlength="240" autocomplete="off" placeholder="向议事厅插话…">
+          <button class="rt-primary-button" type="submit">
+            <svg><use href="#icon-send"></use></svg>
+            插话
+          </button>
+        </form>
+        <div class="rt-control-buttons">
+          <button id="rtAdvanceButton" class="rt-secondary-button" type="button">
+            <svg><use href="#icon-gavel"></use></svg>
+            敲槌推进
+          </button>
+          <button id="rtPauseButton" class="rt-secondary-button" type="button">
+            <svg><use id="rtPauseIcon" href="#icon-pause"></use></svg>
+            <span id="rtPauseLabel">暂停</span>
+          </button>
+          <button id="rtEndButton" class="rt-danger-button" type="button">
+            <svg><use href="#icon-stop"></use></svg>
+            结束会议
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <aside id="rtTimelinePanel" class="rt-panel rt-timeline" data-mobile-view="timeline">
+      <div class="rt-panel-head">
+        <div>
+          <span class="rt-kicker">会议记录</span>
+          <strong id="rtSpeechCount">0 条发言</strong>
+        </div>
+        <div class="rt-filter" role="group" aria-label="记录筛选">
+          <button type="button" data-filter="all" class="is-active">全部</button>
+          <button type="button" data-filter="challenge">质询</button>
+          <button type="button" data-filter="evidence">证据</button>
+          <button type="button" data-filter="advance">推进</button>
+        </div>
+      </div>
+      <div id="rtTimeline" class="rt-timeline-list rt-panel-scroll" aria-live="polite"></div>
+      <button class="rt-scroll-hint" type="button" data-scroll-hint aria-label="下方还有内容">
+        <svg><use href="#icon-down"></use></svg>
+      </button>
+    </aside>
+
+    <section id="rtSettlementPanel" class="rt-panel rt-settlement-panel" data-mobile-view="settlement">
+      <div class="rt-panel-head">
+        <span class="rt-kicker">会议结论</span>
+        <span class="rt-round-badge">等待裁定</span>
+      </div>
+      <div id="rtSettlementMobile" class="rt-settlement-mobile"></div>
+    </section>
+  </main>
+
+  <div id="rtToast" class="rt-toast" role="status" aria-live="polite" hidden></div>
+
+  <dialog id="rtCustomizeDialog" class="rt-dialog rt-customize">
+    <form method="dialog" id="rtCustomizeForm">
+      <header>
+        <span class="rt-kicker">自定义</span>
+        <button class="rt-icon-button" type="submit" aria-label="关闭">
+          <svg><use href="#icon-stop"></use></svg>
+        </button>
+      </header>
+      <h2>议事厅自定义</h2>
+      <p class="rt-custom-hint">修改会自动保存到本机浏览器，刷新后仍然生效。</p>
+
+      <fieldset class="rt-custom-theme">
+        <legend>色调氛围</legend>
+        <label><input type="radio" name="rtTheme" value="dark"><span>暗色石厅</span></label>
+        <label><input type="radio" name="rtTheme" value="light"><span>亮色羊皮纸</span></label>
+      </fieldset>
+
+      <div id="rtCustomSeats" class="rt-custom-seats"></div>
+
+      <footer class="rt-custom-actions">
+        <button type="button" id="rtCustomResetAll" class="rt-danger-button">席位全部恢复默认</button>
+        <button type="submit" class="rt-primary-button">完成</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog id="rtCreditsDialog" class="rt-dialog">
+    <form method="dialog">
+      <header>
+        <span class="rt-kicker">美术与许可</span>
+        <button class="rt-icon-button" type="submit" aria-label="关闭">
+          <svg><use href="#icon-stop"></use></svg>
+        </button>
+      </header>
+      <h2>立绘来源与署名</h2>
+      <p>本页面是非官方演示，与 DeepSeek、Anthropic、OpenAI、Google、Moonshot、xAI 及其关联公司没有隶属、合作或背书关系。模型名称和商标归各自权利人。</p>
+      <ul>
+        <li><strong>主持人小议：</strong>为本项目生成的原创形象。</li>
+        <li><strong>DeepSeek、Claude、GPT、Gemini、Kimi、Grok 立绘：</strong>来自 <a href="https://github.com/JAdpp/dsh-whale-galgame" target="_blank" rel="noreferrer">JAdpp/dsh-whale-galgame</a> 默认美术包，按 CC BY-NC-SA 4.0 使用、修改和展示。</li>
+        <li><strong>DeepSeek 形象署名链：</strong>上善无形原创角色“溟月”，ZipZipPipe 完成融入 DeepSeek 元素的女仆鲸鱼二创，Small-tailqwq / dsh-deep-whale 提供上游立绘。</li>
+        <li><strong>Claude、GPT、Grok：</strong>ZipZipPipe 绘制；来源项目去除白底、裁切并转换为 WebP。</li>
+        <li><strong>Gemini、Kimi：</strong>来源项目制作的非官方 AI 辅助概念立绘，不代表相关厂商官方形象。</li>
+      </ul>
+      <p class="rt-license-note">CC BY-NC-SA 4.0 要求署名、非商业使用，并以相同许可共享改编内容。完整来源与文件说明保存在 <code>assets/licenses/</code>。</p>
+    </form>
+  </dialog>
+
+  <script src="js/contracts.js?v=20261207-council9"></script>
+  <script src="js/customize.js?v=20261207-council9"></script>
+  <script src="js/mock-data.js?v=20261207-council9"></script>
+  <script src="js/api.js?v=20261207-council9"></script>
+  <script src="js/stage.js?v=20261207-council9"></script>
+  <script src="js/timeline.js?v=20261207-council9"></script>
+  <script src="js/settlement.js?v=20261207-council9"></script>
+  <script src="js/app.js?v=20261207-council9"></script>
+</body>
+</html>

@@ -1,0 +1,512 @@
+/* 议事厅舞台：石厅、黄铜法阵、主持人立牌、六席弧形入座、羊皮纸发言卷。 */
+.rt-stage {
+  position: relative;
+  min-height: var(--rt-stage-h, 648px);
+  overflow: hidden;
+  background: var(--rt-hall-2);
+  border: 1px solid var(--rt-line);
+  border-radius: var(--rt-radius-2);
+  box-shadow: var(--rt-shadow-slab);
+  isolation: isolate;
+}
+
+/* 石厅背景：顶部一次拱窗光 + 极淡石柱纹理 */
+.rt-stage-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(120% 62% at 50% -12%, var(--rt-stage-glow), rgba(195, 154, 69, 0) 62%),
+    repeating-linear-gradient(90deg, var(--rt-stage-column) 0 1px, rgba(236, 228, 210, 0) 1px 96px),
+    linear-gradient(180deg, var(--rt-stage-top) 0%, var(--rt-stage-mid) 62%, var(--rt-stage-bottom) 100%);
+}
+
+.rt-stage-backdrop::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 150px;
+  background: linear-gradient(180deg, rgba(12, 18, 16, 0), var(--rt-stage-fade));
+}
+
+/* 黄铜法阵：贴在圆台中心，缓慢旋转 */
+.rt-sigil {
+  position: absolute;
+  left: 50%;
+  bottom: 78px;
+  z-index: 1;
+  width: 300px;
+  height: 300px;
+  color: var(--rt-brass);
+  opacity: 0.34;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.rt-sigil svg {
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  animation: rt-sigil 120s linear infinite;
+}
+
+.rt-sigil[data-active="true"] {
+  opacity: 0.62;
+}
+
+/* 主持人 */
+.rt-host {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  z-index: 8;
+  width: 104px;
+  transform: translateX(-50%);
+}
+
+.rt-host-card {
+  position: relative;
+  padding: 5px;
+  background: var(--rt-paper);
+  border: 1px solid var(--rt-paper-edge);
+  border-radius: var(--rt-radius-1);
+  box-shadow: var(--rt-shadow-paper);
+  transform-origin: 50% 100%;
+  transition: transform var(--rt-base) var(--rt-ease-out), box-shadow var(--rt-base) var(--rt-ease-out);
+}
+
+.rt-host-card::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -12px;
+  width: 78px;
+  height: 13px;
+  background: var(--rt-brass);
+  border: 1px solid var(--rt-brass-lo);
+  border-radius: 2px 2px 8px 8px;
+  transform: translateX(-50%);
+}
+
+.rt-host-card img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  background: var(--rt-paper-2);
+  border-radius: 2px;
+}
+
+.rt-host-plate {
+  display: grid;
+  justify-items: center;
+  margin-top: 18px;
+  line-height: 1.2;
+}
+
+.rt-host-plate strong {
+  color: var(--rt-brass-hi);
+  font-family: var(--rt-font-display);
+  font-size: 1.02rem;
+  letter-spacing: 0.08em;
+}
+
+.rt-host-plate span {
+  color: var(--rt-ink-3);
+  font-size: 0.66rem;
+}
+
+.rt-host-bubble {
+  position: absolute;
+  top: 26px;
+  left: calc(100% + 16px);
+  width: 244px;
+  padding: var(--rt-space-3);
+  background: var(--rt-paper);
+  border: 1px solid var(--rt-paper-edge);
+  border-radius: var(--rt-radius-1);
+  box-shadow: var(--rt-shadow-paper);
+  color: var(--rt-paper-ink);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.rt-host-bubble::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  left: -7px;
+  width: 12px;
+  height: 12px;
+  background: var(--rt-paper);
+  border-left: 1px solid var(--rt-paper-edge);
+  border-bottom: 1px solid var(--rt-paper-edge);
+  transform: rotate(45deg);
+}
+
+.rt-host[data-status="speaking"] .rt-host-card {
+  box-shadow: var(--rt-shadow-lift);
+  transform: translateY(-6px);
+}
+
+.rt-host.is-gavel .rt-host-card {
+  animation: rt-gavel var(--rt-moderate) var(--rt-ease-out);
+}
+
+/* 六席：沿圆桌弧线入座，两端略远、中间略近 */
+.rt-seats {
+  position: absolute;
+  top: 206px;
+  left: 3%;
+  right: 3%;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: var(--rt-space-2);
+  align-items: end;
+}
+
+.rt-seat {
+  --role: var(--rt-ink-3);
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+  transition: transform var(--rt-base) var(--rt-ease-out);
+}
+
+.rt-seat:nth-child(1) { transform: translateY(-20px); }
+.rt-seat:nth-child(2) { transform: translateY(-8px); }
+.rt-seat:nth-child(3) { transform: translateY(2px); }
+.rt-seat:nth-child(4) { transform: translateY(2px); }
+.rt-seat:nth-child(5) { transform: translateY(-8px); }
+.rt-seat:nth-child(6) { transform: translateY(-20px); }
+
+.rt-seat-card {
+  position: relative;
+  padding: 0;
+  background: var(--rt-paper);
+  border: 1px solid var(--rt-paper-edge);
+  border-radius: var(--rt-radius-1);
+  box-shadow: var(--rt-shadow-paper);
+  overflow: hidden;
+  transition: box-shadow var(--rt-base) var(--rt-ease-out), border-color var(--rt-base) var(--rt-ease-out);
+}
+
+.rt-seat-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 2;
+  height: 3px;
+  background: var(--role);
+}
+
+/* 席位顶栏：链路与状态不压立绘 */
+.rt-seat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 6px 6px 5px;
+  background: var(--rt-slab-2);
+  border-bottom: 1px solid var(--rt-paper-edge);
+}
+
+.rt-seat-card img {
+  width: 100%;
+  height: 124px;
+  object-fit: cover;
+  object-position: 50% 8%;
+  background: var(--rt-paper-2);
+}
+
+.rt-seat-plate {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 7px 7px 8px;
+  background: var(--rt-paper);
+  line-height: 1.2;
+}
+
+.rt-seat-plate strong {
+  overflow: hidden;
+  color: var(--rt-paper-ink);
+  font-family: var(--rt-font-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rt-seat-plate span {
+  display: flex;
+  gap: 5px;
+  overflow: hidden;
+  color: var(--rt-paper-ink-3);
+  font-size: 0.6rem;
+  white-space: nowrap;
+}
+
+.rt-seat-plate span b {
+  flex: 0 0 auto;
+  font-family: var(--rt-font-mono);
+  font-weight: 400;
+}
+
+.rt-seat-plate span i {
+  overflow: hidden;
+  font-style: normal;
+  text-overflow: ellipsis;
+}
+
+.rt-seat-status {
+  padding: 1px 6px;
+  background: var(--rt-hall);
+  border: 1px solid var(--rt-line);
+  border-radius: var(--rt-radius-1);
+  color: var(--rt-ink-2);
+  font-size: 0.6rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.rt-seat-chain {
+  padding: 1px 5px;
+  border: 1px solid var(--rt-line);
+  border-radius: var(--rt-radius-1);
+  color: var(--rt-brass);
+  font-family: var(--rt-font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.rt-seat-chain[data-status="error"],
+.rt-seat-chain[data-status="blocked"] {
+  border-color: rgba(207, 106, 82, 0.5);
+  color: var(--rt-danger);
+}
+
+.rt-seat-chain[data-status="active"] {
+  border-color: rgba(88, 189, 138, 0.5);
+  color: var(--rt-accent-hi);
+}
+
+.rt-seat[data-focus="true"] .rt-seat-card {
+  border-color: var(--rt-brass-hi);
+  box-shadow: var(--rt-shadow-lift);
+}
+
+.rt-seat[data-status="thinking"] .rt-seat-card {
+  animation: rt-thinking 1.4s var(--rt-ease-in-out) infinite;
+}
+
+.rt-seat[data-status="speaking"] {
+  transform: translateY(-12px);
+  z-index: 5;
+}
+
+.rt-seat[data-status="speaking"] .rt-seat-card {
+  border-color: var(--rt-brass-hi);
+  box-shadow: var(--rt-shadow-lift);
+}
+
+.rt-seat[data-status="speaking"] .rt-seat-status {
+  background: var(--rt-brass);
+  border-color: var(--rt-brass-hi);
+  color: #1b1407;
+}
+
+.rt-seat[data-status="challenged"] .rt-seat-status {
+  background: rgba(217, 154, 60, 0.2);
+  border-color: rgba(217, 154, 60, 0.5);
+  color: var(--rt-warn);
+}
+
+.rt-seat[data-status="convinced"] .rt-seat-status {
+  background: rgba(88, 189, 138, 0.18);
+  border-color: rgba(88, 189, 138, 0.5);
+  color: var(--rt-accent-hi);
+}
+
+.rt-seat[data-status="reserved"] .rt-seat-status {
+  background: rgba(122, 162, 199, 0.18);
+  border-color: rgba(122, 162, 199, 0.5);
+  color: var(--rt-reserve);
+}
+
+.rt-seat[data-status="offline"] .rt-seat-card img {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+
+.rt-seat[data-status="offline"] .rt-seat-status {
+  background: var(--rt-danger-soft);
+  border-color: rgba(207, 106, 82, 0.45);
+  color: var(--rt-danger);
+}
+
+/* 骨架席位：与真实席位同尺寸，避免立绘加载时跳动 */
+.rt-seat.is-skeleton {
+  cursor: default;
+  pointer-events: none;
+}
+
+.rt-seat.is-skeleton .rt-seat-card {
+  background: var(--rt-paper-2);
+}
+
+.rt-sk-chip {
+  width: 44px;
+  height: 14px;
+}
+
+.rt-sk-portrait {
+  width: 100%;
+  height: 124px;
+  border-radius: 0;
+}
+
+/* 石质圆台：发言卷完整落在台面内 */
+.rt-table {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: 22px;
+  z-index: 2;
+  height: 132px;
+  background: linear-gradient(180deg, var(--rt-table-top), var(--rt-table-bottom));
+  border: 1px solid var(--rt-line-strong);
+  border-radius: 50%;
+  box-shadow: 0 12px 0 var(--rt-table-lip), 0 24px 30px rgba(0, 0, 0, 0.32);
+}
+
+.rt-table-edge {
+  position: absolute;
+  inset: 14px 4%;
+  border: 1px solid rgba(195, 154, 69, 0.24);
+  border-radius: 50%;
+}
+
+/* 羊皮纸发言卷 */
+.rt-table-card {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  z-index: 6;
+  width: min(78%, 620px);
+  height: 168px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: var(--rt-space-3) var(--rt-space-5);
+  background: var(--rt-paper);
+  border: 1px solid var(--rt-paper-edge);
+  border-radius: var(--rt-radius-1);
+  box-shadow: var(--rt-shadow-paper);
+  color: var(--rt-paper-ink);
+  transform: translateX(-50%);
+}
+
+.rt-table-card::before,
+.rt-table-card::after {
+  content: "";
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 12px;
+  background: var(--rt-paper-3);
+  border: 1px solid var(--rt-paper-edge);
+  border-radius: 6px;
+}
+
+.rt-table-card::before {
+  left: 3px;
+}
+
+.rt-table-card::after {
+  right: 3px;
+}
+
+.rt-table-card-label {
+  display: inline-block;
+  margin-bottom: var(--rt-space-1);
+  color: var(--rt-brass-lo);
+  font-family: var(--rt-font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.rt-table-card strong {
+  display: block;
+  font-family: var(--rt-font-display);
+  font-size: 1.06rem;
+  line-height: 1.4;
+}
+
+.rt-table-card p {
+  margin: var(--rt-space-2) 0 0;
+  color: var(--rt-paper-ink-2);
+  font-size: 0.8rem;
+  line-height: 1.65;
+}
+
+.rt-table-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: var(--rt-space-3);
+}
+
+/* 发言卷骨架：加载期间占位，尺寸与真实内容一致 */
+.rt-table-skeleton {
+  display: grid;
+  gap: 10px;
+}
+
+.rt-table-card.is-loading > *:not(.rt-table-skeleton) {
+  display: none;
+}
+
+.rt-table-evidence .rt-chip {
+  background: rgba(42, 32, 22, 0.06);
+  border-color: rgba(42, 32, 22, 0.18);
+  color: var(--rt-paper-ink-2);
+}
+
+.rt-table-evidence .rt-chip[data-tone="advance"] {
+  background: rgba(29, 94, 65, 0.12);
+  border-color: rgba(29, 94, 65, 0.4);
+  color: var(--rt-accent-lo);
+}
+
+.rt-table-evidence .rt-chip[data-tone="warning"] {
+  background: rgba(134, 106, 41, 0.14);
+  border-color: rgba(134, 106, 41, 0.45);
+  color: #6b4f14;
+}
+
+.rt-table-evidence .rt-chip[data-tone="reserved"] {
+  background: rgba(58, 92, 128, 0.14);
+  border-color: rgba(58, 92, 128, 0.4);
+  color: #2f4e6e;
+}
+
+@keyframes rt-thinking {
+  0%, 100% { opacity: 0.72; }
+  50% { opacity: 1; }
+}
+
+@keyframes rt-gavel {
+  0% { transform: rotate(0); }
+  35% { transform: rotate(-5deg); }
+  70% { transform: rotate(3deg); }
+  100% { transform: rotate(0); }
+}
+
+@keyframes rt-sigil {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
