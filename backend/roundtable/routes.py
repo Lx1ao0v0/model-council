@@ -200,7 +200,10 @@ def seats() -> Any:
     return _ok({
         "participant_ids": [item["id"] for item in items],
         "participants": [{
-            "id": item["id"], "name": item["name"], "model": item["model_label"],
+            "id": item["id"], "name": item["name"],
+            # model 给人看的展示名，model_id 是实际调用的型号，两者分开展示
+            "model": item["model_label"] or providers[item["provider_slot_id"]]["model"],
+            "model_id": providers[item["provider_slot_id"]]["model"],
             "role": item["role"], "avatar": item["avatar"], "color": item["color"],
             "persona": item["persona"], "capabilities": item["capabilities"],
         } for item in items],

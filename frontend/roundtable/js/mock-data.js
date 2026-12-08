@@ -6,11 +6,12 @@
 
   var HOST_CHAIN = null;
 
-  function participant(id, name, model, role, avatar, color, persona) {
+  function participant(id, name, model, modelId, role, avatar, color, persona) {
     return {
       id: id,
       name: name,
       model: model,
+      model_id: modelId,
       role: role,
       avatar: avatar,
       color: color,
@@ -39,37 +40,37 @@
       max_rounds: 3,
       current_round: 0,
       participants: [
-        participant('deepseek', '大肥鱼', 'DeepSeek', '结构化推演', 'assets/characters/placeholder.svg', 'var(--rt-role-deepseek)', {
+        participant('deepseek', '大肥鱼', 'DeepSeek', 'deepseek-v4.1-flash', '结构化推演', 'assets/characters/placeholder.svg', 'var(--rt-role-deepseek)', {
           trait: '务实，爱算账',
           quirk: '喜欢把方案拆成一层一层',
           habit: '先给结论，再补理由',
           duty: '每次发言必须给出可执行的一步'
         }),
-        participant('claude', '小克', 'Claude', '证据审阅', 'assets/characters/placeholder.svg', 'var(--rt-role-claude)', {
+        participant('claude', '小克', 'Claude', 'claude-opus-5-5', '证据审阅', 'assets/characters/placeholder.svg', 'var(--rt-role-claude)', {
           trait: '谨慎，重证据',
           quirk: '爱追问这条依据从哪来',
           habit: '先复述对方主张，再开口反对',
           duty: '反对必须附带验证办法'
         }),
-        participant('gpt', '小吉', 'GPT', '方案整合', 'assets/characters/placeholder.svg', 'var(--rt-role-gpt)', {
+        participant('gpt', '小吉', 'GPT', 'gpt-6.2-sol', '方案整合', 'assets/characters/placeholder.svg', 'var(--rt-role-gpt)', {
           trait: '爱整合，爱搭框架',
           quirk: '喜欢画流程和分工',
           habit: '发言末尾必列谁在何时做什么',
           duty: '每次发言必须把分歧收敛成可选方案'
         }),
-        participant('gemini', '双子', 'Gemini', '发散检索', 'assets/characters/placeholder.svg', 'var(--rt-role-gemini)', {
+        participant('gemini', '双子', 'Gemini', 'gemini-4-argon', '发散检索', 'assets/characters/placeholder.svg', 'var(--rt-role-gemini)', {
           trait: '发散，点子多',
           quirk: '爱列平行选项和反例',
           habit: '一次给三条路，再推荐一条',
           duty: '发散之后必须自己砍掉不可行项'
         }),
-        participant('kimi', '月见', 'Kimi', '长文归纳', 'assets/characters/placeholder.svg', 'var(--rt-role-kimi)', {
+        participant('kimi', '月见', 'Kimi', 'kimi-k3.1-pro', '长文归纳', 'assets/characters/placeholder.svg', 'var(--rt-role-kimi)', {
           trait: '耐心，看长周期',
           quirk: '爱排时间线和阶段',
           habit: '先给全景，再落到当前一步',
           duty: '每次发言必须指出本轮新增了什么'
         }),
-        participant('grok', '洛可', 'Grok', '反例压力测试', 'assets/characters/placeholder.svg', 'var(--rt-role-grok)', {
+        participant('grok', '洛可', 'Grok', 'grok-4.7', '反例压力测试', 'assets/characters/placeholder.svg', 'var(--rt-role-grok)', {
           trait: '嘴硬，爱压力测试',
           quirk: '专挑失败了会怎样',
           habit: '先说最坏情况',

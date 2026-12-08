@@ -21,6 +21,7 @@
     var stopped = false;
     var currentPhase = 'lobby';
     var lastEvent = null;
+    var armed = false;
     var meetingId = scenario.meeting.id;
     if (options.onSeats) options.onSeats(scenario.meeting.participants);
 
@@ -68,6 +69,11 @@
     function start() {
       stopped = false;
       paused = false;
+      // 未提交议题前不自动播放，与真实链路保持同样的“等待议题”节奏
+      if (!armed) {
+        setStatus('ready', '席位已就绪，等待提交议题');
+        return;
+      }
       setStatus('connected', '模拟事件流');
       schedule();
     }
@@ -176,6 +182,7 @@
         lastEvent = null;
         currentPhase = 'lobby';
         paused = false;
+        armed = true;
         options.onReset();
         start();
       }
@@ -187,7 +194,20 @@
       stop: stop,
       control: control,
       sendMessage: sendMessage,
-      createMeeting: function () { start(); return Promise.resolve({ ok: true }); },
+      createMeeting: function (payload) {
+        clearTimeout(timer);
+        scenario = global.Roundtable.mock.buildScenario();
+        if (payload && payload.topic) scenario.meeting.topic = payload.topic;
+        if (payload && payload.goal) scenario.meeting.goal = payload.goal;
+        if (payload && payload.max_rounds) scenario.meeting.max_rounds = payload.max_rounds;
+        queue = contracts.clone(scenario.events);
+        seq = 0;
+        lastEvent = null;
+        currentPhase = 'lobby';
+        armed = true;
+        start();
+        return Promise.resolve({ ok: true });
+      },
       debug: debug
     };
   }

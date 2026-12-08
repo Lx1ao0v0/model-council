@@ -1,6 +1,10 @@
 /* 页面骨架：左议题与链路、中议事厅、右发言卷宗。 */
 .rt-body {
-  --rt-stage-h: clamp(660px, calc(100vh - 250px), 960px);
+  --rt-stage-h: clamp(560px, calc(100vh - 310px), 960px);
+  /* 舞台三段尺寸：主持人 / 席位 / 发言卷，互不重叠 */
+  --rt-host-w: clamp(96px, 7vw, 168px);
+  --rt-card-h: clamp(150px, min(11vw, 19vh), 224px);
+  --rt-card-bottom: clamp(10px, 1.2vw, 22px);
   background: var(--rt-hall);
   color: var(--rt-ink);
 }

@@ -228,6 +228,12 @@ def list_participants() -> List[Dict[str, Any]]:
     return [_participant(row) for row in rows]
 
 
+_PARTICIPANT_FIELDS = (
+    "name", "model_label", "role", "avatar", "color",
+    "persona", "capabilities", "provider_slot_id", "enabled", "sort_order",
+)
+
+
 def get_participant(participant_id: str) -> Optional[Dict[str, Any]]:
     with _lock, _connect() as conn:
         row = conn.execute("SELECT * FROM participants WHERE id=?", (participant_id,)).fetchone()
@@ -236,16 +242,19 @@ def get_participant(participant_id: str) -> Optional[Dict[str, Any]]:
 
 def save_participant(data: Dict[str, Any], *, participant_id: str = "") -> Dict[str, Any]:
     participant_id = participant_id or "seat-" + datetime.now().strftime("%Y%m%d%H%M%S%f")
-    persona = data.get("persona") if isinstance(data.get("persona"), dict) else {}
-    capabilities = data.get("capabilities") if isinstance(data.get("capabilities"), list) else []
+    # 与 save_provider 保持一致：只覆盖本次提交的字段，避免只改绑定时抹空席位档案
+    merged = dict(get_participant(participant_id) or {})
+    merged.update({key: value for key, value in data.items() if key in _PARTICIPANT_FIELDS})
+    persona = merged.get("persona") if isinstance(merged.get("persona"), dict) else {}
+    capabilities = merged.get("capabilities") if isinstance(merged.get("capabilities"), list) else []
     stamp = _now()
     values = (
-        str(data.get("name") or "").strip(), str(data.get("model_label") or "").strip(),
-        str(data.get("role") or "").strip(), str(data.get("avatar") or "").strip(),
-        str(data.get("color") or "").strip(), json.dumps(persona, ensure_ascii=False),
+        str(merged.get("name") or "").strip(), str(merged.get("model_label") or "").strip(),
+        str(merged.get("role") or "").strip(), str(merged.get("avatar") or "").strip(),
+        str(merged.get("color") or "").strip(), json.dumps(persona, ensure_ascii=False),
         json.dumps([str(x) for x in capabilities if str(x).strip()], ensure_ascii=False),
-        str(data.get("provider_slot_id") or "").strip(), int(bool(data.get("enabled", True))),
-        int(data.get("sort_order", 0)), stamp, participant_id,
+        str(merged.get("provider_slot_id") or "").strip(), int(bool(merged.get("enabled", True))),
+        int(merged.get("sort_order", 0)), stamp, participant_id,
     )
     with _lock, _connect() as conn:
         conn.execute(

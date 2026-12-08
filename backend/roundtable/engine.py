@@ -110,7 +110,9 @@ class MeetingManager:
             profiles.append(profile)
             slots[profile["id"]] = slot
             participants.append({
-                "id": profile["id"], "name": profile["name"], "model": slot["model"],
+                "id": profile["id"], "name": profile["name"],
+                # 铭牌固定显示席位档案的展示名，真实型号另存 model_id，避免开会前后名字跳变
+                "model": profile["model_label"] or slot["model"], "model_id": slot["model"],
                 "model_label": profile["model_label"], "role": profile["role"], "avatar": profile["avatar"],
                 "color": profile["color"], "status": "idle", "stance": "未表态",
                 "persona": profile["persona"], "capabilities": profile["capabilities"],

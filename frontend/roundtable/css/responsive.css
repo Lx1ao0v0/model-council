@@ -40,9 +40,13 @@
 }
 
 @media (min-width: 1800px) {
+  .rt-body {
+    --rt-card-h: clamp(200px, min(12vw, 19vh), 264px);
+  }
+
   .rt-seats {
-    top: clamp(260px, 17vw, 360px);
     gap: var(--rt-space-4);
+    padding: 0 2.4%;
   }
 
   .rt-sigil {
@@ -56,13 +60,13 @@
     height: clamp(160px, 9vw, 220px);
   }
 
-  .rt-table-card {
-    bottom: clamp(24px, 2vw, 48px);
-  }
-
   .rt-host-bubble {
     width: clamp(280px, 18vw, 380px);
     font-size: 0.92rem;
+  }
+
+  .rt-seat-card img {
+    min-height: 120px;
   }
 
   .rt-seat-plate strong {
@@ -82,7 +86,9 @@
   }
 
   .rt-seat-card img {
-    height: 138px;
+    flex: 0 0 auto;
+    min-height: 0;
+    height: 132px;
   }
 
   .rt-host-bubble {
@@ -235,11 +241,11 @@
     width: 100%;
   }
 
-  /* 移动端：舞台改为文档流堆叠，避免固定控制区遮挡席位 */
+  /* 移动端：舞台按内容堆叠，不再限制三段行高 */
   .rt-stage {
     min-height: 0;
-    display: grid;
-    gap: var(--rt-space-4);
+    grid-template-rows: auto auto auto;
+    row-gap: var(--rt-space-4);
     padding: var(--rt-space-4);
   }
 
@@ -249,21 +255,16 @@
   }
 
   .rt-table-card {
-    position: static;
-    order: 1;
     width: 100%;
     min-height: 0;
     max-height: none;
     padding: var(--rt-space-3);
-    transform: none;
   }
 
   .rt-host {
-    position: static;
     order: 2;
     width: 96px;
     margin: 0 auto;
-    transform: none;
   }
 
   .rt-host-bubble {
@@ -271,10 +272,10 @@
   }
 
   .rt-seats {
-    position: static;
     order: 3;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--rt-space-3) var(--rt-space-2);
+    padding: 0;
   }
 
   .rt-seat:nth-child(n) {

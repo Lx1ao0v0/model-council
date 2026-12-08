@@ -40,6 +40,9 @@ paths:
                             id: { type: string }
                             name: { type: string }
                             model: { type: string }
+                            model_id:
+                              type: string
+                              description: 绑定槽口里实际调用的型号；model 只是席位展示名。
                             role: { type: string }
                             avatar: { type: string }
                             color: { type: string }
@@ -227,6 +230,11 @@ components:
         name: { type: string }
         model: { type: string }
         model_label: { type: string }
+        model_id:
+          type: string
+          description: |
+            实际调用的模型型号。铭牌统一展示 model（未填时退回 model_id），
+            避免开会前后席位名字跳变；型号差异靠本字段审计，悬停与链路面板展示。
         capabilities:
           type: array
           items: { type: string }

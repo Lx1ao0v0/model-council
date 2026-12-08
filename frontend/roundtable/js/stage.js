@@ -48,6 +48,12 @@
     }).join('|');
   }
 
+  function seatPlateTip(item) {
+    // 悬停能看到职责与实际调用的型号，防止席位名字和真实模型对不上却看不出来
+    return [item.role, item.model_id && item.model_id !== item.model ? '实际型号 ' + item.model_id : '']
+      .filter(Boolean).join(' · ');
+  }
+
   function buildSeat(item) {
     return '<article class="rt-seat" tabindex="0" role="button" aria-label="' + escapeHtml(item.name + '，' + item.model) + '"' +
       ' data-participant="' + escapeHtml(item.id) + '" style="--role:' + escapeHtml(item.color) + '">' +
@@ -58,7 +64,7 @@
         '</div>' +
         '<img src="' + escapeHtml(item.avatar) + '" alt="' + escapeHtml(item.name) + '，' + escapeHtml(item.model) + ' 席位">' +
         '<div class="rt-seat-plate"><strong>' + escapeHtml(item.name) + '</strong>' +
-          '<span title="' + escapeHtml(item.role) + '"><b>' + escapeHtml(item.model) + '</b></span></div>' +
+          '<span title="' + escapeHtml(seatPlateTip(item)) + '"><b>' + escapeHtml(item.model) + '</b></span></div>' +
       '</div>' +
     '</article>';
   }
@@ -236,15 +242,17 @@
     box.innerHTML = state.chainOrder.map(function (id) {
       var chain = state.chains[id];
       var owner = state.participants[chain.participant_id] || {};
+      var line = [chain.provider, owner.model_id].filter(function (value, index, all) {
+        return value && all.indexOf(value) === index;
+      }).join(' · ');
       return '<div class="rt-chain" data-status="' + escapeHtml(chain.status || 'idle') + '">' +
         '<span class="rt-chain-id">' + escapeHtml(id) + '</span>' +
         '<span class="rt-chain-state">' + escapeHtml(contracts.CHAIN_STATUSES[chain.status] || chain.status || '空闲') + '</span>' +
         '<div class="rt-chain-meta">' +
           '<span>席位 <b>' + escapeHtml(owner.name || chain.participant_id) + '</b></span>' +
-          '<span>' + escapeHtml(chain.provider || '未指定通道') + '</span>' +
+          '<span>' + escapeHtml(line || '未指定通道') + '</span>' +
           '<span>' + (chain.isolated ? '独立会话' : '共享会话') + '</span>' +
         '</div>' +
-      '</div>';
       '</div>';
     }).join('');
   }

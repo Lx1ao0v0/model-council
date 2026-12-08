@@ -281,6 +281,43 @@ def test_seats_only_include_ready_providers(rt_db):
     assert all("api_key" not in item and "provider_slot_id" not in item for item in data["participants"])
 
 
+def test_seat_display_name_stays_stable_across_meetings(rt_db):
+    """铭牌用席位展示名，真实型号另走 model_id，避免开会前后名字跳变。"""
+    _bind_two(rt_db)
+    seats = _client(rt_db).get("/api/roundtable/seats").get_json()["data"]["participants"]
+    assert {item["model"] for item in seats} == {"DeepSeek", "Claude"}
+    assert {item["model_id"] for item in seats} == {"dream-model"}
+
+    meeting = engine.MeetingManager().create(
+        0, {"topic": "名字会不会跳", "participants": ["deepseek", "claude"]}, start=False)
+    by_id = {item["id"]: item for item in meeting["participants"]}
+    assert by_id["claude"]["model"] == "Claude"
+    assert by_id["claude"]["model_id"] == "dream-model"
+    assert by_id["claude"]["model_label"] == "Claude"
+
+
+def test_seat_falls_back_to_real_model_when_label_empty(rt_db):
+    """席位没填展示名时退回真实型号，不能出现空铭牌。"""
+    slot = _slot(rt_db)
+    db.save_participant({"name": "小克", "model_label": "", "provider_slot_id": slot["id"]}, participant_id="claude")
+    db.save_participant({"name": "大肥鱼", "model_label": "", "provider_slot_id": slot["id"]}, participant_id="deepseek")
+    meeting = engine.MeetingManager().create(
+        0, {"topic": "没填展示名", "participants": ["deepseek", "claude"]}, start=False)
+    assert {item["model"] for item in meeting["participants"]} == {"dream-model"}
+
+
+def test_binding_slot_alone_does_not_wipe_seat_profile(rt_db):
+    """只改绑定时，席位名字、展示名、人格与能力声明必须保留。"""
+    before = db.get_participant("claude")
+    slot = _slot(rt_db)
+    saved = db.save_participant({"provider_slot_id": slot["id"]}, participant_id="claude")
+    assert saved["name"] == before["name"]
+    assert saved["model_label"] == before["model_label"]
+    assert saved["persona"] == before["persona"]
+    assert saved["capabilities"] == before["capabilities"]
+    assert saved["provider_slot_id"] == slot["id"]
+
+
 def test_provider_retries_transient_network_and_rate_limit(monkeypatch):
     import httpx
     from roundtable.providers import openai_compatible
