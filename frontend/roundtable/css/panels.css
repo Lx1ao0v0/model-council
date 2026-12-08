@@ -1,4 +1,11 @@
 /* 面板：议题简报、角色档案、独立链路、发言卷宗与许可弹窗。 */
+.rt-setup-link {
+  display: inline-block;
+  margin-top: 10px;
+  color: var(--rt-brass-hi);
+  text-underline-offset: 3px;
+}
+
 /* 议题简报 */
 .rt-brief .rt-panel-scroll > h1,
 .rt-brief .rt-panel-scroll > .rt-goal {

@@ -14,6 +14,7 @@
       phase: 'lobby',
       round: 0,
       loading: true,
+      setupRequired: '',
       participants: {},
       participantOrder: [],
       chains: {},
@@ -77,7 +78,7 @@
 
   function setConnection(status, detail) {
     var node = byId('rtConnection');
-    var labels = { connected: '实时连接', paused: '已暂停', ended: '会议已结束', reconnecting: '重连中', error: '连接异常', connecting: '连接中' };
+    var labels = { connected: '实时连接', paused: '已暂停', ended: '会议已结束', setup: '待配置', reconnecting: '重连中', error: '连接异常', connecting: '连接中' };
     node.dataset.status = status;
     node.textContent = labels[status] || status;
     node.title = detail || '';
@@ -297,10 +298,13 @@
   }
 
   function renderControls() {
-    byId('rtAdvanceButton').disabled = state.completed;
-    byId('rtPauseButton').disabled = state.completed;
-    byId('rtEndButton').disabled = state.completed;
-    byId('rtMessageInput').disabled = state.completed;
+    var disabled = state.completed || state.loading || Boolean(state.setupRequired) || !state.meeting;
+    byId('rtAdvanceButton').disabled = disabled;
+    byId('rtPauseButton').disabled = disabled;
+    byId('rtEndButton').disabled = disabled;
+    byId('rtMessageInput').disabled = disabled;
+    var sendButton = byId('rtMessageForm').querySelector('button[type="submit"]');
+    if (sendButton) sendButton.disabled = disabled;
     byId('rtPauseLabel').textContent = paused ? '继续' : '暂停';
     byId('rtPauseIcon').setAttribute('href', paused ? '#icon-play' : '#icon-pause');
     byId('rtMeetingCode').textContent = state.meeting ? state.meeting.id : '会议未开始';
@@ -589,6 +593,11 @@
         renderControls();
       },
       onError: function (message) { toast(message, 'error'); },
+      onSetupRequired: function (message) {
+        state.loading = false;
+        state.setupRequired = message;
+        renderAll();
+      },
       onReset: reset
     });
     global.addEventListener('resize', function () {

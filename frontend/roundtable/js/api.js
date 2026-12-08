@@ -251,6 +251,11 @@
       var participantIds = options.participantIds;
       var prepare = meetingId ? Promise.resolve(null) : request('/api/roundtable/seats').then(function (response) {
         participantIds = (response.data && response.data.participant_ids) || participantIds;
+        if (participantIds.length < 2) {
+          var error = new Error('尚未配置可用席位：请管理员先添加 API 槽口，并绑定至少两个启用席位。');
+          error.code = 'SETUP_REQUIRED';
+          throw error;
+        }
       });
       var create = prepare.then(function () {
         if (meetingId) return null;
@@ -267,6 +272,11 @@
         applySnapshot(response.data || response);
         connect();
       }).catch(function (error) {
+        if (error.code === 'SETUP_REQUIRED') {
+          options.onStatus('setup', '等待管理员配置');
+          options.onSetupRequired(error.message);
+          return;
+        }
         options.onStatus('error', error.message);
         options.onError(error.message);
       });

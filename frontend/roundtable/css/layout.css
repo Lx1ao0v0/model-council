@@ -88,7 +88,8 @@
 }
 
 .rt-connection[data-status="paused"]::before,
-.rt-connection[data-status="ended"]::before {
+.rt-connection[data-status="ended"]::before,
+.rt-connection[data-status="setup"]::before {
   background: var(--rt-reserve);
 }
 

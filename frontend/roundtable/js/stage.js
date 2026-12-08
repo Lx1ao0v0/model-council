@@ -77,6 +77,15 @@
   function renderSeats(state) {
     var seats = byId('rtSeats');
     if (!state.participantOrder.length) {
+      if (state.setupRequired) {
+        if (seats.dataset.signature !== 'setup') {
+          seats.innerHTML = new Array(6).fill(
+            '<article class="rt-seat is-empty"><div class="rt-seat-card"><div class="rt-seat-plate"><strong>空席位</strong><span>待配置 API</span></div></div></article>'
+          ).join('');
+          seats.dataset.signature = 'setup';
+        }
+        return;
+      }
       if (seats.dataset.signature !== 'skeleton') {
         seats.innerHTML = new Array(6).fill(skeletonSeat()).join('');
         seats.dataset.signature = 'skeleton';
@@ -138,7 +147,7 @@
     var speech = currentSpeech(state);
     var card = byId('rtTableCard');
     var skeleton = byId('rtTableSkeleton');
-    var loading = Boolean(state.loading) && !speech;
+    var loading = Boolean(state.loading) && !speech && !state.setupRequired;
     card.classList.toggle('is-loading', loading);
     skeleton.hidden = !loading;
 
@@ -146,6 +155,14 @@
     var title = byId('rtTableTitle');
     var text = byId('rtTableText');
     var evidenceBox = byId('rtTableEvidence');
+
+    if (state.setupRequired) {
+      label.textContent = '配置提醒';
+      title.textContent = '请先配置 API 槽口并绑定席位';
+      text.textContent = state.setupRequired;
+      evidenceBox.innerHTML = '';
+      return;
+    }
 
     if (!speech) {
       label.textContent = state.phase === 'lobby' ? '等待开场' : '等待发言';
@@ -216,6 +233,17 @@
 
   function renderBrief(state) {
     var meeting = state.meeting;
+    if (state.setupRequired) {
+      byId('rtTopic').textContent = '模型议事厅尚未配置';
+      byId('rtGoal').innerHTML = escapeHtml(state.setupRequired) + '<br><a class="rt-setup-link" href="/admin/roundtable">前往管理配置 →</a>';
+      byId('rtRoundBadge').textContent = '待配置';
+      byId('rtConstraints').innerHTML = '';
+      byId('rtSuccess').innerHTML = '';
+      byId('rtPersonas').innerHTML = '';
+      byId('rtChains').innerHTML = '';
+      return;
+    }
+
     if (!meeting) {
       byId('rtTopic').innerHTML = '<span class="rt-skeleton rt-sk-line is-tall"></span>';
       byId('rtGoal').innerHTML = '<span class="rt-skeleton rt-sk-line"></span><span class="rt-skeleton rt-sk-line is-mid"></span>';

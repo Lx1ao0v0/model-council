@@ -303,6 +303,18 @@
   animation: rt-thinking 1.4s var(--rt-ease-in-out) infinite;
 }
 
+.rt-seat.is-empty .rt-seat-card {
+  min-height: 190px;
+  display: grid;
+  place-items: center;
+  border-style: dashed;
+  opacity: 0.72;
+}
+
+.rt-seat.is-empty .rt-seat-plate {
+  text-align: center;
+}
+
 .rt-seat[data-status="speaking"] {
   transform: translateY(-12px);
   z-index: 5;
