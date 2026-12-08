@@ -10,6 +10,43 @@ info:
 servers:
   - url: /
 paths:
+  /api/roundtable/seats:
+    get:
+      summary: 获取当前可参会席位
+      operationId: listReadySeats
+      responses:
+        '200':
+          description: 已绑定启用 API 槽口的席位
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [code, data]
+                properties:
+                  code: { type: integer }
+                  data:
+                    type: object
+                    required: [participant_ids, participants]
+                    properties:
+                      participant_ids:
+                        type: array
+                        items: { type: string }
+                      participants:
+                        type: array
+                        items:
+                          type: object
+                          required: [id, name]
+                          properties:
+                            id: { type: string }
+                            name: { type: string }
+                            model: { type: string }
+                            role: { type: string }
+                            avatar: { type: string }
+                            color: { type: string }
+                            persona: { type: object }
+                            capabilities:
+                              type: array
+                              items: { type: string }
   /api/roundtable/meetings:
     post:
       summary: 创建圆桌会议

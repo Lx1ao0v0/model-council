@@ -15,6 +15,8 @@
       round: 0,
       loading: true,
       setupRequired: '',
+      readyToStart: false,
+      availableSeats: [],
       participants: {},
       participantOrder: [],
       chains: {},
@@ -78,7 +80,7 @@
 
   function setConnection(status, detail) {
     var node = byId('rtConnection');
-    var labels = { connected: '实时连接', paused: '已暂停', ended: '会议已结束', setup: '待配置', reconnecting: '重连中', error: '连接异常', connecting: '连接中' };
+    var labels = { connected: '实时连接', paused: '已暂停', ended: '会议已结束', setup: '待配置', ready: '等待议题', reconnecting: '重连中', error: '连接异常', connecting: '连接中' };
     node.dataset.status = status;
     node.textContent = labels[status] || status;
     node.title = detail || '';
@@ -299,6 +301,8 @@
 
   function renderControls() {
     var disabled = state.completed || state.loading || Boolean(state.setupRequired) || !state.meeting;
+    var canCreateMeeting = state.availableSeats.length >= 2 && !state.loading && !state.setupRequired;
+    byId('rtTopicButton').disabled = !canCreateMeeting;
     byId('rtAdvanceButton').disabled = disabled;
     byId('rtPauseButton').disabled = disabled;
     byId('rtEndButton').disabled = disabled;
@@ -345,11 +349,17 @@
     global.addEventListener('resize', updateScrollHints);
   }
 
-  function reset() {
+  function reset(keepSeats) {
+    var seats = keepSeats ? state.availableSeats : [];
     state = createState();
     seenSeq = {};
     paused = false;
     endArmed = false;
+    if (seats.length) {
+      state.availableSeats = seats;
+      state.loading = false;
+      state.readyToStart = seats.length >= 2;
+    }
     renderAll();
   }
 
@@ -573,9 +583,77 @@
     });
   }
 
+  function topicLines(value) {
+    return String(value || '').split('\n').map(function (item) { return item.trim(); }).filter(Boolean).slice(0, 10);
+  }
+
+  function renderTopicSeats() {
+    var box = byId('rtTopicSeats');
+    box.innerHTML = state.availableSeats.map(function (item, index) {
+      return '<label class="rt-topic-seat" style="--role:' + escapeHtml(item.color || 'var(--rt-brass)') + '">' +
+        '<input type="checkbox" value="' + escapeHtml(item.id) + '"' + (index < 6 ? ' checked' : '') + '>' +
+        '<img src="' + escapeHtml(item.avatar || 'assets/characters/placeholder.svg') + '" alt="">' +
+        '<span><strong>' + escapeHtml(item.name) + '</strong><small>' + escapeHtml(item.model || item.role || '已配置席位') + '</small></span>' +
+      '</label>';
+    }).join('');
+  }
+
+  function openTopicDialog() {
+    if (state.availableSeats.length < 2) {
+      toast(state.setupRequired || '席位尚未配置完成。', 'error');
+      return;
+    }
+    byId('rtTopicForm').reset();
+    renderTopicSeats();
+    byId('rtTopicDialog').showModal();
+  }
+
+  function bindTopic() {
+    byId('rtTopicButton').addEventListener('click', openTopicDialog);
+    byId('rtTopicCancel').addEventListener('click', function () { byId('rtTopicDialog').close(); });
+    byId('rtTopicForm').addEventListener('submit', function (event) {
+      event.preventDefault();
+      var topic = byId('rtTopicInput').value.trim();
+      var participants = Array.prototype.filter.call(
+        byId('rtTopicSeats').querySelectorAll('input[type="checkbox"]'),
+        function (input) { return input.checked; }
+      ).map(function (input) { return input.value; });
+      if (!topic) {
+        toast('请先填写议题。', 'error');
+        return;
+      }
+      if (participants.length < 2) {
+        toast('至少选择两个席位。', 'error');
+        return;
+      }
+      var payload = {
+        topic: topic,
+        goal: byId('rtTopicGoal').value.trim(),
+        constraints: topicLines(byId('rtTopicConstraints').value),
+        success_criteria: topicLines(byId('rtTopicSuccess').value),
+        max_rounds: Number(byId('rtTopicRounds').value) || 2,
+        participants: participants
+      };
+      reset(true);
+      state.readyToStart = false;
+      state.loading = true;
+      renderAll();
+      api.createMeeting(payload).then(function () {
+        byId('rtTopicDialog').close();
+        toast('议题已提交，议事开始。', 'info');
+      }).catch(function (error) {
+        state.loading = false;
+        state.readyToStart = true;
+        renderAll();
+        toast(error.message || '创建会议失败。', 'error');
+      });
+    });
+  }
+
   function start() {
     customize.applyTheme();
     bindControls();
+    bindTopic();
     bindCustomize();
     bindScrollHints();
     renderAll();
@@ -583,13 +661,23 @@
     api = global.Roundtable.api.create({
       mode: useApi ? 'api' : 'mock',
       meetingId: query.get('meeting'),
-      topic: query.get('topic') || '新建 AI 圆桌会议',
+      topic: query.get('topic') || '',
       participantIds: ['deepseek', 'claude', 'gpt', 'gemini', 'kimi', 'grok'],
+      onSeats: function (seats) {
+        state.availableSeats = seats || [];
+        state.loading = false;
+        state.readyToStart = state.availableSeats.length >= 2;
+        if (state.readyToStart) {
+          state.setupRequired = '';
+          renderTopicSeats();
+        }
+        renderAll();
+      },
       onEvent: applyEvent,
       onStatus: function (status, detail) {
         setConnection(status, detail);
         if (status === 'paused') paused = true;
-        if (status === 'connected') paused = false;
+        if (status === 'connected' || status === 'ready') paused = false;
         renderControls();
       },
       onError: function (message) { toast(message, 'error'); },

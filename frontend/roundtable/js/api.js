@@ -22,6 +22,7 @@
     var currentPhase = 'lobby';
     var lastEvent = null;
     var meetingId = scenario.meeting.id;
+    if (options.onSeats) options.onSeats(scenario.meeting.participants);
 
     function setStatus(status, detail) {
       options.onStatus(status, detail || '');
@@ -186,6 +187,7 @@
       stop: stop,
       control: control,
       sendMessage: sendMessage,
+      createMeeting: function () { start(); return Promise.resolve({ ok: true }); },
       debug: debug
     };
   }
@@ -247,38 +249,60 @@
       };
     }
 
-    function start() {
-      var participantIds = options.participantIds;
-      var prepare = meetingId ? Promise.resolve(null) : request('/api/roundtable/seats').then(function (response) {
-        participantIds = (response.data && response.data.participant_ids) || participantIds;
-        if (participantIds.length < 2) {
+    function loadSeats() {
+      return request('/api/roundtable/seats').then(function (response) {
+        var seats = (response.data && response.data.participants) || [];
+        if (options.onSeats) options.onSeats(seats);
+        if (seats.length < 2) {
           var error = new Error('尚未配置可用席位：请管理员先添加 API 槽口，并绑定至少两个启用席位。');
           error.code = 'SETUP_REQUIRED';
           throw error;
         }
+        return seats;
       });
-      var create = prepare.then(function () {
-        if (meetingId) return null;
-        return request(ENDPOINTS.meetings, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ topic: options.topic, participants: participantIds })
-        });
-      });
-      return create.then(function (created) {
-        if (created && created.data) meetingId = created.data.id;
-        return request(endpoint(''));
-      }).then(function (response) {
+    }
+
+    function loadMeeting() {
+      return request(endpoint('')).then(function (response) {
         applySnapshot(response.data || response);
         connect();
+      });
+    }
+
+    function start() {
+      if (meetingId) {
+        return loadMeeting().catch(handleStartError);
+      }
+      return loadSeats().then(function () {
+        options.onStatus('ready', '席位已就绪，等待提交议题');
+      }).catch(handleStartError);
+    }
+
+    function handleStartError(error) {
+      if (error.code === 'SETUP_REQUIRED') {
+        options.onStatus('setup', '等待管理员配置');
+        options.onSetupRequired(error.message);
+        return;
+      }
+      options.onStatus('error', error.message);
+      options.onError(error.message);
+    }
+
+    function createMeeting(payload) {
+      if (!payload || !payload.topic) return Promise.reject(new Error('请填写议题'));
+      if (!payload.participants || payload.participants.length < 2) return Promise.reject(new Error('至少选择两个席位'));
+      if (source) { source.close(); source = null; }
+      finished = false;
+      return request(ENDPOINTS.meetings, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function (response) {
+        meetingId = response.data && response.data.id;
+        return loadMeeting();
       }).catch(function (error) {
-        if (error.code === 'SETUP_REQUIRED') {
-          options.onStatus('setup', '等待管理员配置');
-          options.onSetupRequired(error.message);
-          return;
-        }
         options.onStatus('error', error.message);
-        options.onError(error.message);
+        throw error;
       });
     }
 
@@ -310,6 +334,7 @@
       stop: stop,
       control: control,
       sendMessage: sendMessage,
+      createMeeting: createMeeting,
       debug: function () {}
     };
   }

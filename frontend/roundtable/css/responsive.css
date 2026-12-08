@@ -1,4 +1,81 @@
 /* 响应式与动效降级。 */
+@media (min-width: 1440px) {
+  .rt-brief .rt-panel-scroll > h1 {
+    font-size: 1.38rem;
+  }
+
+  .rt-goal,
+  .rt-duty,
+  .rt-constraint-list,
+  .rt-check-list,
+  .rt-rule-list {
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+
+  .rt-brief-section h2 {
+    font-size: 0.86rem;
+  }
+
+  .rt-persona-body {
+    font-size: 0.86rem;
+  }
+
+  .rt-persona-dl dt,
+  .rt-persona-dl dd,
+  .rt-persona-duty,
+  .rt-chain-meta,
+  .rt-chain-note {
+    font-size: 0.8rem;
+  }
+
+  .rt-speech-claim {
+    font-size: 0.96rem;
+  }
+
+  .rt-speech-text {
+    font-size: 0.92rem;
+    line-height: 1.78;
+  }
+}
+
+@media (min-width: 1800px) {
+  .rt-seats {
+    top: clamp(260px, 17vw, 360px);
+    gap: var(--rt-space-4);
+  }
+
+  .rt-sigil {
+    bottom: clamp(130px, 9vw, 210px);
+    width: clamp(360px, 20vw, 480px);
+    height: clamp(360px, 20vw, 480px);
+  }
+
+  .rt-table {
+    bottom: clamp(38px, 3vw, 72px);
+    height: clamp(160px, 9vw, 220px);
+  }
+
+  .rt-table-card {
+    bottom: clamp(24px, 2vw, 48px);
+  }
+
+  .rt-host-bubble {
+    width: clamp(280px, 18vw, 380px);
+    font-size: 0.92rem;
+  }
+
+  .rt-seat-plate strong {
+    font-size: 1.05rem;
+  }
+
+  .rt-seat-plate span,
+  .rt-seat-status,
+  .rt-seat-chain {
+    font-size: 0.72rem;
+  }
+}
+
 @media (max-width: 1240px) {
   .rt-shell {
     grid-template-columns: 250px minmax(0, 1fr) 322px;
@@ -146,6 +223,16 @@
 
   .rt-phase-step:not(:last-child)::after {
     display: none;
+  }
+
+  .rt-topic-grid,
+  .rt-topic-meta {
+    display: grid;
+    grid-template-columns: 1fr;
+  }
+
+  .rt-topic-meta label {
+    width: 100%;
   }
 
   /* 移动端：舞台改为文档流堆叠，避免固定控制区遮挡席位 */

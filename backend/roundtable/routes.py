@@ -191,13 +191,20 @@ def update_host() -> Any:
 @login_required
 def seats() -> Any:
     providers = {item["id"]: item for item in db.list_providers()}
-    ids = [
-        item["id"] for item in db.list_participants()
+    items = [
+        item for item in db.list_participants()
         if item["enabled"] and item["provider_slot_id"] in providers
         and providers[item["provider_slot_id"]]["enabled"]
         and providers[item["provider_slot_id"]]["has_api_key"]
     ]
-    return _ok({"participant_ids": ids})
+    return _ok({
+        "participant_ids": [item["id"] for item in items],
+        "participants": [{
+            "id": item["id"], "name": item["name"], "model": item["model_label"],
+            "role": item["role"], "avatar": item["avatar"], "color": item["color"],
+            "persona": item["persona"], "capabilities": item["capabilities"],
+        } for item in items],
+    })
 
 
 @bp.route("/meetings", methods=["GET"])

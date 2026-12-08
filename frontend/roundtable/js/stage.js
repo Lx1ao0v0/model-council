@@ -77,6 +77,16 @@
   function renderSeats(state) {
     var seats = byId('rtSeats');
     if (!state.participantOrder.length) {
+      if (state.readyToStart && state.availableSeats.length) {
+        var readySignature = state.availableSeats.map(function (item) { return item.id + ':' + (item.avatar || ''); }).join('|');
+        if (seats.dataset.signature !== readySignature) {
+          seats.innerHTML = state.availableSeats.map(function (item) {
+            return buildSeat({ id: item.id, name: item.name, model: item.model || '待发言', role: item.role || '', avatar: item.avatar || 'assets/characters/placeholder.svg', color: item.color || 'var(--rt-brass)' });
+          }).join('');
+          seats.dataset.signature = readySignature;
+        }
+        return;
+      }
       if (state.setupRequired) {
         if (seats.dataset.signature !== 'setup') {
           seats.innerHTML = new Array(6).fill(
@@ -147,7 +157,7 @@
     var speech = currentSpeech(state);
     var card = byId('rtTableCard');
     var skeleton = byId('rtTableSkeleton');
-    var loading = Boolean(state.loading) && !speech && !state.setupRequired;
+    var loading = Boolean(state.loading) && !speech && !state.setupRequired && !state.readyToStart;
     card.classList.toggle('is-loading', loading);
     skeleton.hidden = !loading;
 
@@ -155,6 +165,14 @@
     var title = byId('rtTableTitle');
     var text = byId('rtTableText');
     var evidenceBox = byId('rtTableEvidence');
+
+    if (state.readyToStart) {
+      label.textContent = '等待议题';
+      title.textContent = '点击右上角「新建议题」开始';
+      text.textContent = '填写问题、目标和约束后，席位将沿各自独立链路发言。';
+      evidenceBox.innerHTML = '';
+      return;
+    }
 
     if (state.setupRequired) {
       label.textContent = '配置提醒';
@@ -233,6 +251,20 @@
 
   function renderBrief(state) {
     var meeting = state.meeting;
+    if (state.readyToStart) {
+      byId('rtTopic').textContent = '等待你提出议题';
+      byId('rtGoal').textContent = '点击右上角「新建议题」，填写问题、目标、约束和成功标准。';
+      byId('rtRoundBadge').textContent = '尚未开会';
+      byId('rtConstraints').innerHTML = '<li>至少两个席位</li><li>议题具体可判断</li><li>结论必须能执行</li>';
+      byId('rtSuccess').innerHTML = '<li>形成明确建议</li><li>保留真实分歧</li><li>列出验证办法</li>';
+      renderPersonas({
+        participantOrder: state.availableSeats.map(function (item) { return item.id; }),
+        participants: state.availableSeats.reduce(function (acc, item) { acc[item.id] = item; return acc; }, {})
+      });
+      byId('rtChains').innerHTML = '';
+      return;
+    }
+
     if (state.setupRequired) {
       byId('rtTopic').textContent = '模型议事厅尚未配置';
       byId('rtGoal').innerHTML = escapeHtml(state.setupRequired) + '<br><a class="rt-setup-link" href="/admin/roundtable">前往管理配置 →</a>';

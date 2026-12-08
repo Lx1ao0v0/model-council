@@ -1,6 +1,6 @@
 /* 页面骨架：左议题与链路、中议事厅、右发言卷宗。 */
 .rt-body {
-  --rt-stage-h: clamp(592px, calc(100vh - 300px), 700px);
+  --rt-stage-h: clamp(660px, calc(100vh - 250px), 960px);
   background: var(--rt-hall);
   color: var(--rt-ink);
 }
@@ -14,7 +14,7 @@
   align-items: center;
   gap: var(--rt-space-4);
   min-height: 66px;
-  padding: var(--rt-space-3) var(--rt-space-5);
+  padding: var(--rt-space-3) max(var(--rt-space-5), calc((100vw - 2200px) / 2));
   background: var(--rt-hall-2);
   border-bottom: 1px solid var(--rt-line);
 }
@@ -119,16 +119,18 @@
 
 .rt-shell {
   display: grid;
-  grid-template-columns: 292px minmax(0, 1fr) 368px;
-  gap: var(--rt-space-4);
+  grid-template-columns: clamp(340px, 24vw, 460px) minmax(0, 1fr) clamp(380px, 28vw, 540px);
+  gap: clamp(var(--rt-space-4), 1.8vw, 28px);
   align-items: start;
-  padding: var(--rt-space-4);
+  width: min(2200px, 100%);
+  margin: 0 auto;
+  padding: clamp(var(--rt-space-3), 1.5vw, 24px);
 }
 
 .rt-panel {
   position: sticky;
   top: 82px;
-  height: calc(100vh - 102px);
+  height: calc(100vh - 114px);
   display: flex;
   flex-direction: column;
   overflow: hidden;

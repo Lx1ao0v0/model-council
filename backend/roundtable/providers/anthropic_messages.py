@@ -8,7 +8,7 @@ from urllib.parse import urlsplit, urlunsplit
 import httpx
 
 from .base import BaseProvider
-from .openai_compatible import ProviderError, _extract_json
+from .openai_compatible import ProviderError, _extract_json, post_with_retry
 
 
 def normalize_messages_url(value: str) -> str:
@@ -65,8 +65,10 @@ class AnthropicMessagesProvider(BaseProvider):
         }
         self.last_usage = {}
         try:
-            response = httpx.post(messages_endpoint(slot.get("base_url", "")), headers=headers, json=payload,
-                                  timeout=float(slot.get("timeout") or 60))
+            response = post_with_retry(messages_endpoint(slot.get("base_url", "")), payload, headers,
+                                       float(slot.get("timeout") or 60))
+        except ProviderError:
+            raise
         except httpx.HTTPError as exc:
             raise ProviderError("无法连接 API：请检查服务地址、网络或超时设置") from exc
         if response.status_code >= 400:

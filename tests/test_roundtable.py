@@ -275,7 +275,44 @@ def test_seats_only_include_ready_providers(rt_db):
     client = _client(rt_db)
     assert client.get("/api/roundtable/seats").get_json()["data"]["participant_ids"] == []
     _bind_two(rt_db)
-    assert set(client.get("/api/roundtable/seats").get_json()["data"]["participant_ids"]) == {"deepseek", "claude"}
+    data = client.get("/api/roundtable/seats").get_json()["data"]
+    assert set(data["participant_ids"]) == {"deepseek", "claude"}
+    assert {item["id"] for item in data["participants"]} == {"deepseek", "claude"}
+    assert all("api_key" not in item and "provider_slot_id" not in item for item in data["participants"])
+
+
+def test_provider_retries_transient_network_and_rate_limit(monkeypatch):
+    import httpx
+    from roundtable.providers import openai_compatible
+
+    class Response:
+        def __init__(self, status_code, body, headers=None):
+            self.status_code, self.body = status_code, body
+            self.headers = headers or {}
+            self.text = json.dumps(body, ensure_ascii=False)
+
+        def json(self):
+            return self.body
+
+    calls = []
+    sleeps = []
+
+    def post(url, **kwargs):
+        calls.append(url)
+        if len(calls) == 1:
+            raise httpx.ConnectError("connection reset")
+        if len(calls) == 2:
+            return Response(429, {"error": "busy"}, headers={"Retry-After": "1"})
+        return Response(200, {"choices": [{"message": {"content": '{"ok":true}'}}], "usage": {"total_tokens": 9}})
+
+    monkeypatch.setattr(openai_compatible.httpx, "post", post)
+    monkeypatch.setattr(openai_compatible.time, "sleep", lambda seconds: sleeps.append(seconds))
+    result = OpenAICompatibleProvider().generate_json([{"role": "user", "content": "test"}], {
+        "base_url": "https://example.com", "api_key": "sk-test", "model": "m", "max_tokens": 100, "timeout": 5,
+    })
+    assert result == {"ok": True}
+    assert len(calls) == 3
+    assert sleeps == [1.0, 1.0]
 
 
 def test_sse_replay_respects_last_event_id(rt_db):
@@ -491,3 +528,24 @@ def test_decision_failure_is_not_reported_as_completed(rt_db, monkeypatch):
     manager._run(manager._runtimes[meeting["id"]])
     snapshot = db.get_meeting(meeting["id"])["snapshot"]
     assert snapshot["completed_reason"] == "decision_failed"
+
+
+def test_ai_tone_speech_gets_plain_rewrite_pass(rt_db, monkeypatch):
+    _bind_two(rt_db)
+
+    class PlainProvider:
+        def __init__(self):
+            self.last_usage = {"prompt_tokens": 10, "completion_tokens": 5, "total_tokens": 15}
+
+        def generate_json(self, messages, slot):
+            if messages[0]["content"].startswith("你是中文议事记录编辑"):
+                return {"speech": "我建议先做小范围验证。", "claim": "先验证再推广", "advance": "本周完成验证", "stance": "支持验证"}
+            return {"speech": "综上所述，我们需要形成闭环。", "claim": "系统性提升核心价值", "advance": "持续推进", "stance": "支持"}
+
+    monkeypatch.setattr(engine, "get_provider", lambda protocol: PlainProvider())
+    manager = engine.MeetingManager()
+    meeting = manager.create(0, {"topic": "x", "participants": ["deepseek", "claude"], "max_rounds": 1}, start=False)
+    manager._run(manager._runtimes[meeting["id"]])
+    completed = [event["payload"]["claim"] for event in db.list_events(meeting["id"]) if event["type"] == "speech.completed"]
+    assert completed
+    assert all("综上所述" not in claim and "闭环" not in claim for claim in completed)

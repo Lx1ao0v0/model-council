@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import json
 import re
-from typing import Any, Dict, List
+import time
+from typing import Any, Callable, Dict, List
 from urllib.parse import urlsplit, urlunsplit
 
 import httpx
@@ -52,6 +53,38 @@ def _safe_error(exc: Exception, api_key: str) -> str:
     return text[:400] or exc.__class__.__name__
 
 
+TRANSIENT_STATUS = {408, 409, 425, 429, 500, 502, 503, 504}
+
+
+def post_with_retry(endpoint: str, payload: Dict[str, Any], headers: Dict[str, str], timeout: float,
+                    *, attempts: int = 3, sleeper: Callable[[float], None] | None = None) -> Any:
+    """对超时、连接失败和常见限流/网关错误自动退避重试。"""
+    wait = sleeper or time.sleep
+    last_error: Exception | None = None
+    last_response = None
+    for attempt in range(1, attempts + 1):
+        try:
+            response = httpx.post(endpoint, headers=headers, json=payload, timeout=timeout)
+            if response.status_code in TRANSIENT_STATUS and attempt < attempts:
+                retry_after = str(response.headers.get("Retry-After") or "").strip()
+                try:
+                    delay = float(retry_after)
+                except ValueError:
+                    delay = float(attempt)
+                wait(min(8.0, max(0.5, delay)))
+                last_response = response
+                continue
+            return response
+        except (httpx.TimeoutException, httpx.TransportError) as exc:
+            last_error = exc
+            if attempt >= attempts:
+                raise ProviderError(f"API 暂时不可用，已自动重试 {attempts} 次：{_safe_error(exc, '')}") from exc
+            wait(float(attempt))
+    if last_response is not None:
+        raise ProviderError(f"API 暂时不可用，已自动重试 {attempts} 次：HTTP {last_response.status_code}")
+    raise ProviderError(f"API 暂时不可用，已自动重试 {attempts} 次：{last_error or '未知网络错误'}")
+
+
 def _extract_json(text: str) -> Dict[str, Any]:
     cleaned = text.strip()
     cleaned = re.sub(r"^```(?:json)?\s*|\s*```$", "", cleaned, flags=re.IGNORECASE)
@@ -77,7 +110,9 @@ class OpenAICompatibleProvider(BaseProvider):
         self.last_usage = {}
         headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
         try:
-            response = httpx.post(endpoint, headers=headers, json=payload, timeout=float(slot.get("timeout") or 60))
+            response = post_with_retry(endpoint, payload, headers, float(slot.get("timeout") or 60))
+        except ProviderError:
+            raise
         except httpx.HTTPError as exc:
             raise ProviderError("无法连接 API：请检查服务地址、网络或超时设置") from exc
         if response.status_code >= 400:

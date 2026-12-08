@@ -673,6 +673,143 @@
   gap: 10px;
 }
 
+/* 新建议题弹窗 */
+.rt-topic-button {
+  min-height: 36px;
+  padding: 0 14px;
+}
+
+.rt-topic-dialog {
+  width: min(820px, calc(100vw - 32px));
+}
+
+.rt-topic-dialog h2 {
+  margin: 2px 0 0;
+  font-family: var(--rt-font-display);
+  font-size: 1.45rem;
+}
+
+.rt-topic-hint {
+  margin: 0 0 14px;
+  color: var(--rt-ink-2);
+}
+
+.rt-topic-dialog form {
+  display: grid;
+  gap: var(--rt-space-4);
+}
+
+.rt-topic-field,
+.rt-topic-grid label,
+.rt-topic-meta label {
+  display: grid;
+  gap: 7px;
+  color: var(--rt-ink-2);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.rt-topic-dialog textarea,
+.rt-topic-dialog input {
+  width: 100%;
+  border: 1px solid var(--rt-line-strong);
+  border-radius: var(--rt-radius-2);
+  background: var(--rt-slab-2);
+  color: var(--rt-ink);
+  padding: 10px 12px;
+}
+
+.rt-topic-dialog textarea {
+  resize: vertical;
+  min-height: 74px;
+  line-height: 1.6;
+}
+
+.rt-topic-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--rt-space-4);
+}
+
+.rt-topic-meta {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--rt-space-4);
+}
+
+.rt-topic-meta label {
+  width: 150px;
+}
+
+.rt-topic-meta span {
+  color: var(--rt-ink-3);
+}
+
+.rt-topic-seats {
+  min-width: 0;
+  border: 1px solid var(--rt-line);
+  border-radius: var(--rt-radius-2);
+  padding: var(--rt-space-3);
+}
+
+.rt-topic-seats legend {
+  padding: 0 6px;
+  color: var(--rt-brass);
+  font-weight: 700;
+}
+
+#rtTopicSeats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: var(--rt-space-3);
+}
+
+.rt-topic-seat {
+  --role: var(--rt-brass);
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px 44px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 9px;
+  background: var(--rt-slab-2);
+  border: 1px solid var(--rt-line);
+  border-left: 3px solid var(--role);
+  border-radius: var(--rt-radius-2);
+  cursor: pointer;
+}
+
+.rt-topic-seat img {
+  width: 44px;
+  height: 54px;
+  object-fit: cover;
+  object-position: 50% 12%;
+  border-radius: var(--rt-radius-1);
+}
+
+.rt-topic-seat span {
+  display: grid;
+  min-width: 0;
+}
+
+.rt-topic-seat strong,
+.rt-topic-seat small {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rt-topic-seat small {
+  color: var(--rt-ink-3);
+}
+
+.rt-topic-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--rt-space-3);
+}
+
 /* 下方还有内容：面板底部一条独立底栏，V 居中，不与内容重叠 */
 .rt-scroll-hint {
   flex: 0 0 auto;

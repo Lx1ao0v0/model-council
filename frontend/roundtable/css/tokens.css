@@ -164,8 +164,8 @@ html {
   background: var(--rt-hall);
   color: var(--rt-ink);
   font-family: var(--rt-font-body);
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: clamp(15px, 0.82vw, 19px);
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
 }
 

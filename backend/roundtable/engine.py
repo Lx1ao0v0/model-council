@@ -14,6 +14,7 @@ from .defaults import HOST_PROFILE
 from .limits import estimate_tokens
 from .prompts import challenge_messages, independent_messages, require_text, string_list, synthesis_messages
 from .providers import get_provider
+from .speaking import needs_plain_pass, polish_messages
 
 
 class MeetingError(RuntimeError):
@@ -309,6 +310,17 @@ class MeetingManager:
             self._emit(runtime, "error", runtime.snapshot["phase"], {"message": "本次会议 Token 预算已耗尽，将在当前发言后停止"})
         return result
 
+    def _plain_pass(self, runtime: _Runtime, participant_id: str, result: Dict[str, Any]) -> Dict[str, Any]:
+        """命中写作域症状时做一次有界润色；失败则保留原输出。"""
+        problems = needs_plain_pass(result)
+        if not problems:
+            return result
+        try:
+            polished = self._call(runtime, participant_id, polish_messages(result, problems))
+        except Exception:
+            return result
+        return polished if isinstance(polished, dict) else result
+
     def _speech(self, runtime: _Runtime, participant_id: str, result: Dict[str, Any], *, action: str,
                 claim_id: str = "", target_claim_id: str = "", verification: str = "", missing: str = "") -> None:
         speech = require_text(result, "speech")
@@ -346,6 +358,7 @@ class MeetingManager:
         round_no = runtime.snapshot["current_round"]
         try:
             result = self._call(runtime, profile["id"], independent_messages(profile, runtime.snapshot, history, round_no))
+            result = self._plain_pass(runtime, profile["id"], result)
             claim_id = "C-" + profile["id"] + "-" + str(round_no)
             self._speech(runtime, profile["id"], result, action="proposal", claim_id=claim_id)
             history.append({"round": round_no, "participant_id": profile["id"], "claim_id": claim_id,
@@ -363,6 +376,7 @@ class MeetingManager:
         slot = runtime.slots[profile["id"]]  # type: ignore[attr-defined]
         try:
             result = self._call(runtime, profile["id"], challenge_messages(profile, runtime.snapshot, history, runtime.snapshot["current_round"], target))
+            result = self._plain_pass(runtime, profile["id"], result)
             verification = str(result.get("verification") or "").strip()[:500]
             missing = str(result.get("missing_evidence") or "").strip()[:500] or "缺少可核验的原始证据"
             self._speech(runtime, profile["id"], result, action="challenge", claim_id="C-" + profile["id"] + "-CH-" + str(runtime.snapshot["current_round"]),
@@ -379,6 +393,7 @@ class MeetingManager:
         slot = runtime.slots[participant_id]  # type: ignore[attr-defined]
         try:
             result = self._call(runtime, participant_id, synthesis_messages(profile, runtime.snapshot, history))
+            result = self._plain_pass(runtime, participant_id, result)
             decision = result.get("decision") if isinstance(result.get("decision"), dict) else {}
             recommendation = require_text(decision, "recommendation", max_length=500)
             decision = {"status": "proposed", "recommendation": recommendation,
@@ -400,7 +415,7 @@ class MeetingManager:
         try:
             if self._phase(runtime, "opening", 0) and "host" in runtime.slots and self._wait(runtime):  # type: ignore[attr-defined]
                 result = self._call(runtime, "host", independent_messages(HOST_PROFILE, runtime.snapshot, [], 0))
-                self._speech(runtime, "host", result, action="opening")
+                self._speech(runtime, "host", self._plain_pass(runtime, "host", result), action="opening")
                 successes += 1
             for round_no in range(1, runtime.snapshot["max_rounds"] + 1):
                 if runtime.budget_exceeded:
